@@ -1,9 +1,0 @@
-.DS_Store
-__MACOSX/
-*.zip
-*.tar.gz
-dist/
-.release-staging/
-__pycache__/
-*.pyc
-.coms
