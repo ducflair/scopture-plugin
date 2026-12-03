@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "scopture": {
-      "type": "http",
-      "url": "https://api.scopture.com/mcp"
-    }
-  }
-}

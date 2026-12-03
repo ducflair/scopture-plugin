@@ -11,7 +11,7 @@ from pathlib import Path
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     source_version = json.loads(
-        (repo_root / "common" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+        (repo_root / "plugin.json").read_text(encoding="utf-8")
     )["version"]
     parser = argparse.ArgumentParser(description="Build all Scopture release packages.")
     parser.add_argument("--version", default=source_version, help="Release version (defaults to the source plugin version)")

@@ -28,6 +28,8 @@ npx skills add ducflair/scopture-plugin
 
 ## Development
 
+Provider package files live in `providers/<provider>/plugin/` next to their packaging scripts. All three builds use the root `mcp.json`. Claude and OpenAI apply manifest overlays to the root `plugin.json`, and Claude also applies an MCP overlay to generate its native `.mcp.json`.
+
 ```bash
 # Validate each skill folder
 python3 scripts/validate_skills.py

@@ -131,7 +131,7 @@ def on_page(canvas, doc, release_date: str, version: str) -> None:
 
 
 def source_version() -> str:
-    manifest = json.loads((REPO_ROOT / "common" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    manifest = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
     return str(manifest["version"])
 
 

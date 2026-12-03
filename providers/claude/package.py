@@ -2,6 +2,7 @@
 """Package the shared Scopture skills and MCP config as a Claude plugin."""
 
 import argparse
+import json
 import re
 import shutil
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
-from package_common import copy_directory, package_root_contents_zip, update_json_version
+from package_common import copy_directory, merge_json_objects, package_root_contents_zip
 
 DUCPY_REFERENCE = "https://ducflair.github.io/duc/reference/python/"
 
@@ -48,25 +49,53 @@ def main() -> int:
     args = parser.parse_args()
 
     version = args.version.lstrip("v")
-    plugin_source = REPO_ROOT / "common"
+    plugin_source = Path(__file__).resolve().with_name("plugin")
     skills_source = (REPO_ROOT / args.skills_dir).resolve()
     out_dir = (REPO_ROOT / args.out_dir).resolve()
-    source_manifest = plugin_source / ".claude-plugin" / "plugin.json"
-    if not source_manifest.is_file() or not skills_source.is_dir():
-        raise FileNotFoundError("Claude plugin manifest or staged shared skills were not found")
+    if not skills_source.is_dir():
+        raise FileNotFoundError(f"Staged shared skills were not found: {skills_source}")
+
+    portable_manifest = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
+    portable_manifest.pop("$schema", None)
+    portable_manifest.pop("extensions", None)
+    manifest_overlay = plugin_source / "manifest-overlay.json"
+    manifest = merge_json_objects(
+        portable_manifest, json.loads(manifest_overlay.read_text(encoding="utf-8"))
+    )
+    manifest["version"] = version
+
+    portable_mcp = json.loads((REPO_ROOT / "mcp.json").read_text(encoding="utf-8"))
+    mcp_overlay = plugin_source / "mcp-overlay.json"
+    mcp = merge_json_objects(
+        {"mcpServers": portable_mcp["mcpServers"]},
+        json.loads(mcp_overlay.read_text(encoding="utf-8")),
+    )
+    for name, server in mcp["mcpServers"].items():
+        transport = server["type"]
+        if transport not in {"http", "sse"}:
+            raise ValueError(f"Configure a native HTTP or SSE transport for '{name}' in {mcp_overlay.name}.")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     output_zip = out_dir / f"claude-scopture-plugin-{version}.zip"
     with tempfile.TemporaryDirectory(prefix="scopture-claude-") as temp_dir:
         package_root = Path(temp_dir) / "package"
-        package_root.mkdir()
-
-        copy_directory(plugin_source / ".claude-plugin", package_root / ".claude-plugin")
-        update_json_version(package_root / ".claude-plugin" / "plugin.json", version)
-        for file_name in (".mcp.json", "README.md"):
-            source = plugin_source / file_name
-            if source.is_file():
-                shutil.copy2(source, package_root / file_name)
+        copy_directory(plugin_source, package_root)
+        for overlay in (manifest_overlay, mcp_overlay):
+            (package_root / overlay.name).unlink()
+        claude_metadata = package_root / ".claude-plugin"
+        claude_metadata.mkdir(exist_ok=True)
+        (claude_metadata / "plugin.json").write_text(
+            json.dumps(manifest, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        shutil.copy2(
+            REPO_ROOT / "assets" / "scopture-plugin-icon.png",
+            claude_metadata / "icon.png",
+        )
+        (package_root / ".mcp.json").write_text(
+            json.dumps(mcp, indent=2) + "\n",
+            encoding="utf-8",
+        )
         license_source = REPO_ROOT / "LICENSE"
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")

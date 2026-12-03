@@ -21,7 +21,7 @@ def main() -> int:
     args = parser.parse_args()
 
     version = args.version.lstrip("v")
-    plugin_source = REPO_ROOT / "openai-plugin"
+    plugin_source = Path(__file__).resolve().with_name("plugin")
     skills_source = (REPO_ROOT / args.skills_dir).resolve()
     out_dir = (REPO_ROOT / args.out_dir).resolve()
     base_manifest_source = REPO_ROOT / "plugin.json"

@@ -140,7 +140,7 @@ def validate_skills(skills_root: Path) -> list[dict[str, str]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Package Scopture skills and MCP for Copilot Cowork.")
     parser.add_argument("--version", required=True)
-    parser.add_argument("--plugin-dir", default="microsoft-plugin")
+    parser.add_argument("--plugin-dir", default="providers/microsoft/plugin")
     parser.add_argument("--skills-dir", default=".release-staging/skills")
     parser.add_argument("--out-dir", default="dist")
     args = parser.parse_args()
@@ -155,13 +155,13 @@ def main() -> int:
     if not skills_source.is_dir():
         raise FileNotFoundError(f"Staged shared skills not found: {skills_source}")
 
-    mcp_config = json.loads((REPO_ROOT / "common" / ".mcp.json").read_text(encoding="utf-8"))
+    mcp_config = json.loads((REPO_ROOT / "mcp.json").read_text(encoding="utf-8"))
     mcp_servers = mcp_config.get("mcpServers", {})
     if len(mcp_servers) != 1:
-        raise ValueError("Expected exactly one remote MCP server in common/.mcp.json")
+        raise ValueError("Expected exactly one remote MCP server in root mcp.json")
     mcp_server = next(iter(mcp_servers.values()))
     mcp_url = mcp_server.get("url", "")
-    if mcp_server.get("type") != "http" or not mcp_url.startswith("https://"):
+    if mcp_server.get("type") != "streamable-http" or not mcp_url.startswith("https://"):
         raise ValueError("The Microsoft connector requires an HTTPS remote MCP server")
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -179,7 +179,7 @@ def main() -> int:
         if duc_skill.is_dir():
             adapt_duc_skill(duc_skill)
         skill_entries = validate_skills(packaged_skills)
-        create_icons(REPO_ROOT / "common" / ".claude-plugin" / "icon.png", package_root)
+        create_icons(REPO_ROOT / "assets" / "scopture-plugin-icon.png", package_root)
 
         manifest_path = package_root / "manifest.json"
         update_json_version(manifest_path, version)

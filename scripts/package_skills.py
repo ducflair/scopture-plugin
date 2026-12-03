@@ -26,7 +26,7 @@ from package_common import (
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     default_version = json.loads(
-        (repo_root / "common" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+        (repo_root / "plugin.json").read_text(encoding="utf-8")
     )["version"]
 
     parser = argparse.ArgumentParser(description="Package the shared Scopture skills for all providers.")

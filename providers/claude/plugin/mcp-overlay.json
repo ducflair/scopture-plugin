@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "scopture": {
+      "type": "http"
+    }
+  }
+}

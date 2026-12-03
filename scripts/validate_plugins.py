@@ -143,7 +143,7 @@ def count_non_code_words(markdown_text: str) -> int:
     return len(words)
 
 
-def validate_openai_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
+def validate_openai_plugin(plugin_dir: Path, repo_root: Path) -> tuple[list[str], list[str]]:
     """Validate OpenAI plugin against Agent Plugins 1.0.0 and com.openai extension rules."""
     errors = []
     notes = []
@@ -151,7 +151,7 @@ def validate_openai_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
         return [f"OpenAI plugin directory not found: {plugin_dir}"], notes
 
     # 1. Compose the release manifest from the shared base and OpenAI-only overlay.
-    base_manifest_path = plugin_dir.parent / "plugin.json"
+    base_manifest_path = repo_root / "plugin.json"
     overlay_path = plugin_dir / "manifest-overlay.json"
     if not base_manifest_path.is_file():
         errors.append("Missing shared root 'plugin.json' manifest.")
@@ -255,7 +255,7 @@ def validate_openai_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
                     errors.append("OpenAI plugin missing app icon asset (required by OpenAI portal).")
 
     # 2. mcp.json
-    mcp_path = plugin_dir.parent / "mcp.json"
+    mcp_path = repo_root / "mcp.json"
     if not mcp_path.is_file():
         errors.append("Missing shared root 'mcp.json' MCP configuration.")
     else:
@@ -566,7 +566,7 @@ def main() -> int:
         return int(bool(errors))
 
     repo_root = Path(__file__).resolve().parent.parent
-    openai_dir = repo_root / "openai-plugin"
+    openai_dir = repo_root / "providers" / "openai" / "plugin"
     server_json_path = repo_root / "server.json"
 
     print("Validating plugin and MCP server packages...\n")
@@ -589,7 +589,7 @@ def main() -> int:
 
     # Validate OpenAI Plugin
     print(f"Validating OpenAI plugin at {openai_dir.relative_to(repo_root)}:")
-    openai_errors, openai_notes = validate_openai_plugin(openai_dir)
+    openai_errors, openai_notes = validate_openai_plugin(openai_dir, repo_root)
     if openai_errors:
         total_errors += len(openai_errors)
         print("  ✗ OpenAI plugin validation FAILED:")
