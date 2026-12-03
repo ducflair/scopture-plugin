@@ -7,12 +7,15 @@ against official schemas and submission guidelines:
 - MCP Registry: https://registry.modelcontextprotocol.io/
 """
 
+import argparse
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 from package_common import merge_json_objects
@@ -123,6 +126,8 @@ def validate_portable_agent_plugin(plugin_dir: Path) -> tuple[list[str], list[st
 
     if not (plugin_dir / "README.md").is_file():
         errors.append("Portable Agent Plugins package is missing root README.md.")
+    if not any((plugin_dir / "skills").glob("*/SKILL.md")):
+        errors.append("Portable Agent Plugins package must bundle skills under root skills/.")
     if errors:
         return errors, notes
     notes.append("Root Agent Plugins manifest and remote MCP configuration are valid.")
@@ -438,6 +443,7 @@ def validate_claude_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
 
     # 7. File checks (forbidden files, size limits)
     ignore_dirs = {".git", "node_modules", "dist", ".gemini", ".venv", "venv", "__pycache__"}
+    non_image_bytes = 0
     for root, dirs, files in os.walk(plugin_dir):
         dirs[:] = [d for d in dirs if d not in ignore_dirs]
         for f in files:
@@ -445,10 +451,16 @@ def validate_claude_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"Forbidden OS file found: {Path(root, f).relative_to(plugin_dir)}")
             file_path = Path(root, f)
             try:
-                if file_path.stat().st_size > MAX_FILE_BYTES:
+                size = file_path.stat().st_size
+                if size > MAX_FILE_BYTES:
                     errors.append(f"File {file_path.relative_to(plugin_dir)} exceeds {MAX_FILE_BYTES} bytes.")
+                if file_path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+                    non_image_bytes += size
             except Exception:
                 pass
+    notes.append(f"Claude directory package contains {non_image_bytes / 1024:.1f} KiB of non-image files.")
+    if non_image_bytes > 500 * 1024:
+        errors.append("Claude directory package exceeds the 500 KiB limit for non-image files.")
 
     # 8. Execute Anthropic's official 'claude plugin validate' CLI
     claude_bin = find_claude_cli()
@@ -525,10 +537,36 @@ def validate_mcp_registry_server(server_json_path: Path) -> tuple[list[str], lis
     return errors, notes
 
 
+def validate_claude_source(repo_root: Path) -> tuple[list[str], list[str]]:
+    with tempfile.TemporaryDirectory(prefix="validate-scopture-claude-") as temp_dir:
+        result = subprocess.run(
+            [sys.executable, str(repo_root / "providers/claude/package.py"),
+             "--version", "0.0.0", "--skills-dir", "skills", "--out-dir", temp_dir],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode:
+            return [f"Could not build Claude package:\n{result.stderr}"], []
+        package_root = Path(temp_dir) / "common"
+        with zipfile.ZipFile(Path(temp_dir) / "claude-scopture-plugin-0.0.0.zip") as archive:
+            archive.extractall(package_root)
+        return validate_claude_plugin(package_root)
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--claude-dir", type=Path, help="Validate only this assembled Claude package.")
+    args = parser.parse_args()
+    if args.claude_dir:
+        errors, notes = validate_claude_plugin(args.claude_dir.resolve())
+        for note in notes:
+            print(note)
+        for error in errors:
+            print(error, file=sys.stderr)
+        return int(bool(errors))
+
     repo_root = Path(__file__).resolve().parent.parent
     openai_dir = repo_root / "openai-plugin"
-    claude_dir = repo_root / "common"
     server_json_path = repo_root / "server.json"
 
     print("Validating plugin and MCP server packages...\n")
@@ -564,8 +602,8 @@ def main() -> int:
     print()
 
     # Validate Claude Plugin
-    print(f"Validating Claude plugin at {claude_dir.relative_to(repo_root)}:")
-    claude_errors, claude_notes = validate_claude_plugin(claude_dir)
+    print("Validating generated Claude package:")
+    claude_errors, claude_notes = validate_claude_source(repo_root)
     if claude_errors:
         total_errors += len(claude_errors)
         print("  ✗ Claude plugin validation FAILED:")

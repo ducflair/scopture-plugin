@@ -79,11 +79,10 @@ def main() -> int:
         description="Verify that git-tracked docs folders match live remote documentation."
     )
     repo_root = Path(__file__).resolve().parent.parent
-    default_skills = "common/skills" if (repo_root / "common" / "skills").is_dir() else "skills"
     parser.add_argument(
         "--skills-dir",
-        default=default_skills,
-        help=f"Root skills directory (default: {default_skills})",
+        default="skills",
+        help="Root skills directory (default: skills)",
     )
     args = parser.parse_args()
 

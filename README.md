@@ -4,13 +4,15 @@ Engineering agent skills, Model Context Protocol (MCP) integrations, and automat
 
 ## MCP app
 
-The repository root is a portable Agent Plugins package. `plugin.json` describes Scopture, and `mcp.json` connects compatible clients to the public Streamable HTTP server at `https://api.scopture.com/mcp`. The server handles OAuth authorization; this repository contains no access tokens or client secrets.
+The repository root on `main` is a portable Agent Plugins package. `plugin.json` describes Scopture, `mcp.json` connects compatible clients to `https://api.scopture.com/mcp`, and `skills/` holds the shared skill source. The server handles OAuth authorization.
 
 For Grok Bot Directory or Cursor Directory, submit this public repository URL:
 
 ```text
 https://github.com/ducflair/scopture-plugin
 ```
+
+For Claude Directory, use this repository with plugin path `common` and tracked branch `release`. GitHub Actions publishes the Claude ZIP contents there after each versioned release. That package links to the hosted ducpy API reference to fit Claude's 500 KiB limit. To retry branch publication, run the **Validate and release agent skills** workflow manually from `main`; it uses the latest GitHub Release's Claude ZIP.
 
 ## Install
 

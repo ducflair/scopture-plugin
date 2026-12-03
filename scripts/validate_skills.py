@@ -112,7 +112,7 @@ def validate_skill_folder(skill_dir: Path) -> list[str]:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    skills_root = repo_root / "common" / "skills"
+    skills_root = repo_root / "skills"
     if not skills_root.is_dir():
         skills_root = repo_root / "skills"
     if not skills_root.is_dir():

@@ -2,6 +2,7 @@ name: Validate and release agent skills
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -38,9 +39,6 @@ jobs:
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
 
-      - name: Validate Claude plugin with Claude CLI
-        run: claude plugin validate common
-
       - name: Validate plugins (OpenAI and Claude) and MCP server
         run: python3 scripts/validate_plugins.py
 
@@ -49,7 +47,7 @@ jobs:
 
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     concurrency:
       group: release-${{ github.ref }}
       cancel-in-progress: false
@@ -79,6 +77,7 @@ jobs:
         run: npm install
 
       - name: Calculate the next release version
+        if: github.event_name == 'push'
         id: release-plan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -94,4 +93,45 @@ jobs:
         if: steps.release-plan.outputs.version != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+          RELEASE_VERSION: ${{ steps.release-plan.outputs.version }}
+        run: |
+          test -f "dist/claude-scopture-plugin-$RELEASE_VERSION.zip"
+          npx semantic-release
+
+      - name: Publish Claude package to release branch
+        if: steps.release-plan.outputs.version != '' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ steps.release-plan.outputs.version }}
+        run: |
+          staging="$(mktemp -d)"
+          worktree="$staging/branch"
+          trap 'git worktree remove --force "$worktree" 2>/dev/null || true; rm -rf "$staging"' EXIT
+
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            package="$PWD/dist/claude-scopture-plugin-$RELEASE_VERSION.zip"
+          else
+            gh release download --repo "$GITHUB_REPOSITORY" \
+              --pattern 'claude-scopture-plugin-*.zip' --dir "$staging"
+            archives=("$staging"/claude-scopture-plugin-*.zip)
+            [[ "${#archives[@]}" -eq 1 && -f "${archives[0]}" ]]
+            package="${archives[0]}"
+            RELEASE_VERSION="${package##*/claude-scopture-plugin-}"
+            RELEASE_VERSION="${RELEASE_VERSION%.zip}"
+          fi
+
+          unzip -q "$package" -d "$staging/common"
+          python3 scripts/validate_plugins.py --claude-dir "$staging/common"
+
+          git fetch origin refs/heads/release
+          git worktree add --detach "$worktree" FETCH_HEAD
+          git -C "$worktree" rm -rf -- .
+          mv "$staging/common" "$worktree/common"
+          git -C "$worktree" add --force -- common
+          if git -C "$worktree" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$worktree" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish Claude plugin v$RELEASE_VERSION"
+          git -C "$worktree" push origin HEAD:refs/heads/release

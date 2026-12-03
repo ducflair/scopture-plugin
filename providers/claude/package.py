@@ -2,6 +2,7 @@
 """Package the shared Scopture skills and MCP config as a Claude plugin."""
 
 import argparse
+import re
 import shutil
 import sys
 import tempfile
@@ -10,6 +11,33 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from package_common import copy_directory, package_root_contents_zip, update_json_version
+
+DUCPY_REFERENCE = "https://ducflair.github.io/duc/reference/python/"
+
+
+def trim_ducpy_reference(package_root: Path) -> None:
+    duc_skill = package_root / "skills" / "duc"
+    reference = duc_skill / "docs-ducpy"
+    shutil.rmtree(reference / "autoapi")
+    for path in reference.iterdir():
+        if path.is_file() and path.suffix in {".md", ".txt"}:
+            content = path.read_text(encoding="utf-8")
+            content = re.sub(r"(?<=\]\()autoapi/", DUCPY_REFERENCE + "autoapi/", content)
+            path.write_text(content, encoding="utf-8")
+
+    skill = duc_skill / "SKILL.md"
+    content = skill.read_text(encoding="utf-8")
+    old_reference = "**Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)"
+    if old_reference not in content:
+        raise ValueError("The DUC skill's bundled API reference entry has changed.")
+    content = content.replace(
+        old_reference,
+        f"**Hosted [`ducpy` API reference]({DUCPY_REFERENCE})** (indexed in `./docs-ducpy/llms.txt`)",
+    ).replace(
+        "Detailed API signatures, concepts, schema tables, and worked examples are bundled directly",
+        "Concepts, schema tables, and worked examples are bundled directly",
+    )
+    skill.write_text(content, encoding="utf-8")
 
 
 def main() -> int:
@@ -43,6 +71,7 @@ def main() -> int:
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
         copy_directory(skills_source, package_root / "skills")
+        trim_ducpy_reference(package_root)
         package_root_contents_zip(package_root, output_zip)
 
     print(f"Created {output_zip}")

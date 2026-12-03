@@ -31,7 +31,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Package the shared Scopture skills for all providers.")
     parser.add_argument("--version", default=default_version, help="Release version (defaults to the source plugin version)")
-    parser.add_argument("--skills-dir", default="common/skills", help="Source directory containing skill folders")
+    parser.add_argument("--skills-dir", default="skills", help="Source directory containing skill folders")
     parser.add_argument("--staging-dir", default=".release-staging/skills", help="Versioned shared skills for provider packagers")
     parser.add_argument("--out-dir", default="dist", help="Directory for standalone skill archives")
     parser.add_argument("--in-place", action="store_true", help="Also write release versions into source SKILL.md files")
