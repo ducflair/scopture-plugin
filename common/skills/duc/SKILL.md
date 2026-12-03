@@ -2,7 +2,7 @@
 name: duc
 description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.3.4"
+  version: "1.3.5"
 ---
 # DUC Core Canvas Library Skill
 

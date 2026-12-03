@@ -1,7 +1,6 @@
 {
   "name": "scopture",
-  "displayName": "Scopture",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "Work directly across physical engineering projects. Inspect models, drawings, canvas state, and .duc files while keeping the surrounding project context in view. Analyze project data, run Python, create simulations, develop CAD and BIM models, capture screenshots, manage issues and project charters, trace requirements and decisions, and apply changes directly to the work.",
   "author": {
     "name": "Ducflair",
@@ -9,10 +8,6 @@
   },
   "homepage": "https://site.scopture.com/",
   "repository": "https://github.com/ducflair/scopture-plugin",
-  "documentationUrl": "https://site.scopture.com/docs",
-  "supportUrl": "https://site.scopture.com/support",
-  "termsOfServiceUrl": "https://site.scopture.com/p/terms",
-  "privacyPolicyUrl": "https://site.scopture.com/p/privacy",
   "license": "MIT",
   "keywords": [
     "design",
@@ -25,5 +20,10 @@
     "civil engineering",
     "architecture",
     "mcp"
-  ]
+  ],
+  "displayName": "Scopture",
+  "documentationUrl": "https://site.scopture.com/docs",
+  "supportUrl": "https://site.scopture.com/support",
+  "termsOfServiceUrl": "https://site.scopture.com/p/terms",
+  "privacyPolicyUrl": "https://site.scopture.com/p/privacy"
 }
