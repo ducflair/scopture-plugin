@@ -88,10 +88,6 @@ def main() -> int:
             json.dumps(manifest, indent=2) + "\n",
             encoding="utf-8",
         )
-        shutil.copy2(
-            REPO_ROOT / "assets" / "scopture-plugin-icon.png",
-            claude_metadata / "icon.png",
-        )
         (package_root / ".mcp.json").write_text(
             json.dumps(mcp, indent=2) + "\n",
             encoding="utf-8",
