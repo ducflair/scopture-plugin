@@ -1,8 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scopture",
-  "version": "0.0.0",
+  "displayName": "Scopture",
   "description": "Work directly with physical engineering projects in Scopture. Inspect models, drawings, canvas state, and .duc files, maintaining context. Analyze project data, run Python, create simulations, develop CAD and BIM models, capture screenshots, manage issues and project charters, trace requirements and decisions, and apply changes directly to the work",
+  "version": "0.0.0",
   "author": {
     "name": "Ducflair",
     "url": "https://ducflair.com/"
