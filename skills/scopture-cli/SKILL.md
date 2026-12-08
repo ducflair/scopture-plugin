@@ -56,7 +56,7 @@ scopture run-sql model.duc "INSERT INTO layers (id, name, is_visible) VALUES ('l
 
 ## Python Sandbox: Testing & State Mutation (`run-python`)
 
-Use `run-python` to test code; it has the full engineering stack. Don't set up a local Python environment.
+Use `run-python` to test code in Scopture's managed environment.
 
 `run-python` is **read-only by default**. It only modifies the drawing if the script explicitly calls `update_drawing(patch)`. Use it to test logic, inspect elements, run calculations, or create/update drawing state (elements, 2D geometry, parametric 3D models, layers, blocks, or global state).
 
@@ -79,6 +79,7 @@ cat mutate.py | scopture run-python model.duc -
 > [!TIP]
 > **Cross-Skill References**
 > - **Canvas Patch & Styling Rules**: For patch semantics (`ADD`/`UPDATE`/`DELETE`), injected sandbox helpers, scientific libraries, and visual design standards, consult the **`scopture`** skill (and its bundled `./docs/` folder).
+> - **Engineering workflows**: Choose libraries and review steps from the [Engineering Toolkit](../scopture/docs/guides/engineering-toolkit.md).
 > - **Programmatic Modeling & `.duc` Architecture**: For `ducpy` fluent builders, relational tables, and SQLite schema guidance, consult the **`duc`** skill (and its bundled `./docs/` and `./docs-ducpy` folders).
 
 ## Diff, render, export
@@ -114,7 +115,7 @@ scopture issues list model.duc       # open/closed issues and reviewer threads
 
 ## Common workflows
 
-- **Test or run Python code:** Run `scopture run-python model.duc --file script.py` (or inline). Use `run-python` directly instead of creating a local virtual environment or installing packages—it has the full engineering stack (`ezdxf`, `matplotlib`, `ducpy`, `build123d`, etc.) and is read-only unless `update_drawing(...)` is called.
+- **Test or run Python code:** Run `scopture run-python model.duc --file script.py` (or inline). The drawing stays read-only unless the script calls `update_drawing(...)`.
 - **Section views & cutaways:** Never modify CAD geometry with boolean cuts for section views. Instead, pass `--view-config` with clipping planes to `scopture render` (or configure `viewerState` on the model element) to render dynamic cross-sections non-destructively. See the **`duc`** skill for design standards.
 - **Find an element and show it:** `cat | grep` to locate it, take its ID, `elements get` to inspect it, `render --element` to see it, then view the PNG.
 - **Mutate elements or add parametric models:** Submit complete remote records with `update-drawing`. For scripted patches and local files, call `update_drawing(...)` inside `run-python`. The open desktop drawing reconciles edits to its local file. If a job is pending, resume with `scopture check-job <job-id> --wait-ms 10000`; do not resubmit or switch to SQL. Render the completed change to verify.

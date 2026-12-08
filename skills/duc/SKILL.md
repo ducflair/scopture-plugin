@@ -28,7 +28,7 @@ Agents must adhere strictly to this priority order:
 
 > [!TIP]
 > **Runtime Environment for Testing & Introspection**
-> Use `scopture run-python <file.duc>` via the CLI (or `run_python_code` via MCP) to test code and introspect `ducpy` against a real drawing. It has the full engineering stack pre-installed and is read-only unless `update_drawing(...)` is called. Don't set up a local Python environment.
+> Use `scopture run-python <file.duc>` via the CLI or `run_python_code` via MCP to inspect and test `ducpy` against a real drawing in Scopture's managed sandbox. The drawing stays read-only unless the script calls `update_drawing(...)`. For engineering workflows, see the [Engineering Toolkit](../scopture/docs/guides/engineering-toolkit.md).
 
 ---
 

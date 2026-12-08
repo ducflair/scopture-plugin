@@ -4,6 +4,8 @@
 
 Scopture’s Python sandbox runs Model Elements and drawing automation in a managed **Python 3.12** environment. Use it to compute geometry, analyse engineering models, produce visual results and apply deliberate drawing updates.
 
+Use the [Engineering Toolkit](/docs/guides/engineering-toolkit) for suggested libraries and workflows by discipline.
+
 ## Where Code Runs [#where-code-runs]
 
 * **Desktop:** the installed local sandbox is the default for both local and remote drawings, including background output and thumbnail generation. Remote drawing access still requires authorization.
@@ -74,19 +76,22 @@ The selected TTF must be mounted for the job; declaring a name does not install 
 
 ## Output Contract [#output-contract]
 
-| `kind`       | Viewer/output                                                  |
-| ------------ | -------------------------------------------------------------- |
-| `parametric` | Supported B-Rep/mesh objects or a tessellated CAD preview      |
-| `ifc`        | IFC model                                                      |
-| `dxf`        | DXF drawing                                                    |
-| `dwg`        | DWG bytes or a workspace DWG path                              |
-| `image`      | Raster image bytes or a workspace image path                   |
-| `svg`        | SVG markup/bytes or a workspace SVG path                       |
-| `pdf`        | PDF bytes or a workspace PDF path                              |
-| `table`      | Structured table data                                          |
-| `xlsx`       | Workbook bytes, an openpyxl Workbook, or a workspace XLSX path |
+| `kind`       | Viewer/output                                                                       |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `parametric` | Supported B-Rep/mesh objects or a tessellated CAD preview                           |
+| `ifc`        | IFC model                                                                           |
+| `dxf`        | DXF drawing                                                                         |
+| `dwg`        | DWG bytes or a workspace DWG path                                                   |
+| `kicad`      | A workspace `.kicad_pcb` path. The canvas uses SVG and Model mode uses 3D geometry. |
+| `image`      | Raster image bytes or a workspace image path                                        |
+| `svg`        | SVG markup/bytes or a workspace SVG path                                            |
+| `pdf`        | PDF bytes or a workspace PDF path                                                   |
+| `table`      | Structured table data                                                               |
+| `xlsx`       | Workbook bytes, an openpyxl Workbook, or a workspace XLSX path                      |
 
 A logic-only parameter/helper module needs no output. Imported dependencies’ `show(...)` and `emit_output(...)` calls do not replace the root output. HTML and video are not Model Element output kinds; keep them as explicit file assets where appropriate. See the [Model Element output contract](https://duc.ducflair.com/docs/concepts/elements/model-element) for supported values and envelope details.
+
+Scopture retains the source SVG and renders a derived PDF on the canvas. Use DXF for scaled 2D CAD exchange and native DUC elements for independently editable objects.
 
 ```python
 import io
@@ -123,13 +128,13 @@ The SVG uses the Scopture theme by default. The optional `css` argument accepts 
 
 ## Reuse Geometry in Simulations [#reuse-geometry-in-simulations]
 
-Keep the mechanical model in one Model Element. Import its actual solids, meshes, dimensions or functions from each study, then emit that study’s own image or table. Avoid copying the source assembly into every simulation.
+Keep the source geometry in one Model Element. Import its solids, meshes, dimensions or functions from each study, then emit that study’s own image or table.
 
 Use the editor’s import completion to insert the stable module name; IDs containing punctuation use an encoded `element_...` name. Labels are readable aliases only when unambiguous. See [Model Parameters](/docs/concepts/model-parameters) and [Model Modularization](https://duc.ducflair.com/docs/concepts/model-modularization).
 
 ```python
 # In a study; replace the module name with the source model's stable name.
-from duc_model.geometry import shaft, shaft_diameter
+from duc_model.geometry import shape, reference_length
 ```
 
 In this example the source Model Element must have the stable ID `geometry` and export both names. Prefer reusable definitions and values in shared modules; each consuming study owns its calculation assumptions and output.
@@ -140,90 +145,119 @@ Submit complete changed records, including element revision fields, to the MCP `
 
 ## Capability mapping [#capability-mapping]
 
-| Capability                               | Expected result                                                               | Python package(s)                                 |
-| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| CAD solids / STEP                        | Parametric geometry, B-Rep, STEP import/export                                | `build123d, cadquery-ocp`                         |
-| BIM / IFC                                | Building objects and properties                                               | `ifcopenshell`                                    |
-| 2D CAD / DXF                             | Layers, blocks, entities and drawings                                         | `ezdxf`                                           |
-| Spreadsheets                             | Create and edit XLSX files, evaluate and verify formulas                      | `openpyxl`, `ironcalc`                            |
-| Mesh generation                          | Surface/volume mesh, B-Rep meshing, physical groups                           | `netgen-mesher` / `gmsh`                          |
-| Mesh conversion                          | FEM/CFD format and field exchange                                             | `meshio`                                          |
-| Geometry QA                              | Watertightness, 3D manifold booleans, topology, intersections                 | `trimesh, manifold3d, shapely, rtree`             |
-| 3D simulation images                     | Mesh/scalar fields, slices, streamlines, PNG screenshots                      | `pyvista`                                         |
-| Interactive simulation views             | Standalone HTML assets; Model viewers do not execute HTML                     | `plotly`                                          |
-| Simulation animations                    | Rendered frame sequences; GIF and MP4 through the bundled encoder             | `imageio, imageio-ffmpeg`                         |
-| Point-cloud registration                 | Denoise, align and compare scans                                              | `open3d, laspy`                                   |
-| GIS / site data                          | Vector queries, coordinate systems                                            | `geopandas, pyproj`                               |
-| Terrain rasters                          | DEM and geospatial raster I/O                                                 | `rasterio`                                        |
-| Section properties                       | Area, inertia, torsion, warping, plastic moduli                               | `sectionproperties`                               |
-| Frame / truss / plate FEA                | Member forces, reactions, deflection, P–Delta, tension/compression-only       | `PyNiteFEA`                                       |
-| Structural modes / linear buckling       | Generalized eigenmodes and linearized stability                               | `scikit-fem, scipy`                               |
-| Geotechnical springs                     | Idealized Winkler foundation, mat subgrade and nodal spring response          | `PyNiteFEA, scipy`                                |
-| Multibody dynamics / flexible contact    | Rigid/flexible bodies, joints, collisions, nonlinear time-history integration | `exudyn`                                          |
-| Custom FEM / 3D linear elasticity        | Weak forms, 3D linear stress and modal prototypes                             | `scikit-fem`                                      |
-| Nonlinear 3D solid mechanics (prototype) | Large deformations, hyperelasticity, automatic differentiation, continuation  | `felupe, scikit-fem`                              |
-| Sparse PDE linear systems                | Krylov solvers, sparse assembly and multigrid preconditioning                 | `scipy, pyamg`                                    |
-| Optimized numerical kernels              | JIT-compile custom CPU numerical loops                                        | `numba, numpy`                                    |
-| Fatigue screening                        | Rainflow cycles, S–N life, cumulative damage                                  | `pylife, rainflow`                                |
-| Structural criterion checks              | Evaluate engineer-approved allowables                                         | `numpy, pint`                                     |
-| Topology prototypes                      | Explore candidate layouts, not final designs                                  | `scikit-fem, pymoo`                               |
-| Pipe / duct sizing                       | Pressure drops, friction, flow correlations                                   | `fluids, scipy`                                   |
-| Incompressible CFD                       | 2D/3D Navier—Stokes, velocity and pressure fields                             | `phiflow`                                         |
-| Lattice Boltzmann CFD                    | 1D/2D/3D numerical flow simulations                                           | `pylbm`                                           |
-| CFD-to-heat prototype                    | Script fluid boundary fields into solid heat PDE                              | `phiflow, FiPy`                                   |
-| Heat exchangers                          | Heat-transfer correlations and sizing                                         | `ht, fluids`                                      |
-| Fluid properties                         | Enthalpy, density, phase properties                                           | `CoolProp, thermo`                                |
-| Refrigeration / heat pumps               | Refrigerant cycle and state calculations                                      | `CoolProp, ht`                                    |
-| Ground-source heat pumps                 | Borehole field thermal response                                               | `pygfunction`                                     |
-| Psychrometrics                           | Dew point, humidity, moist-air enthalpy                                       | `psychrolib, CoolProp`                            |
-| Transient heat / transport PDE           | Finite-volume diffusion, advection and reaction terms                         | `FiPy`                                            |
-| Reaction kinetics / combustion           | Chemical equilibrium, species, reactors                                       | `cantera`                                         |
-| Smoke tracer prototype                   | Advection—diffusion of prescribed species (not fire CFD)                      | `FiPy`                                            |
-| Room acoustics                           | Reverberation, impulse responses                                              | `pyroomacoustics`                                 |
-| Water networks                           | Pipe flow, pressure and network quality                                       | `wntr`                                            |
-| Stormwater / sewer hydraulics            | Rainfall, runoff, routing and sewer flows                                     | `pyswmm, swmm-toolkit`                            |
-| Groundwater time-series                  | Simulate and calibrate groundwater heads over time                            | `pastas`                                          |
-| Groundwater PDE (prototype)              | Script Darcy flow with prescribed hydraulic coefficients                      | `scikit-fem, scipy`                               |
-| Flood modelling (2D)                     | Shallow-water overland depth, velocity, extent                                | `landlab` ; `anuga` is an excluded optional extra |
-| Bridge scour screening                   | Calculate approved empirical envelopes                                        | `numpy, scipy`                                    |
-| Solar PV                                 | Irradiance and photovoltaic yield                                             | `pvlib`                                           |
-| Solar shadow screening                   | Solar positions and ray/geometry intersection                                 | `pvlib, trimesh, manifold3d`                      |
-| Daylight simulation                      | Ray-traced illuminance, daylight factor and glare metrics                     | `pyradiance`                                      |
-| Simple building thermal model            | Scripted thermal RC-network energy balances                                   | `scipy, control`                                  |
-| Whole-building energy simulation         | Dynamic multizone building energy and HVAC simulation                         | `pyenergyplus-lbnl`                               |
-| Battery simulation                       | Cell electrochemistry, charge/discharge and aging models                      | `pybamm`                                          |
-| RF / microwave networks                  | S-parameters, signal-chain and transmission-line analysis                     | `scikit-rf`                                       |
-| Electromagnetic fields (prototype)       | 3D Maxwell FDTD wave propagation                                              | `fdtd`                                            |
-| Electrical power flow                    | AC/DC networks and faults                                                     | `pandapower`                                      |
-| Energy-grid optimization                 | Generation, storage, LP/MILP dispatch studies                                 | `pypsa, highspy`                                  |
-| Controls                                 | State space, stability and response                                           | `control, scipy`                                  |
-| Sensor analysis                          | Filter, align and assess time series                                          | `pandas, scipy`                                   |
-| Sensitivity                              | Sobol, Morris and input influence                                             | `SALib`                                           |
-| Uncertainty / reliability                | Uncertainty propagation and reliability                                       | `openturns`                                       |
-| Constrained optimization                 | LP/MILP/QP/conic solvers and multiobjective Pareto search                     | `scipy, highspy, clarabel, pymoo`                 |
-| Multidisciplinary optimization           | Coupled models and derivatives                                                | `openmdao`                                        |
-| One-way fluid-to-structure prototype     | Apply computed fluid loads to scripted elastic model                          | `phiflow, scikit-fem`                             |
-| Manufacturability screening              | Offsets, thickness and manifold geometry checks                               | `build123d, trimesh, manifold3d`                  |
-| Scan-based inspection                    | Compare measured cloud with model                                             | `open3d, laspy`                                   |
-| Units / dimensions                       | Convert quantities, detect unit errors                                        | `pint`                                            |
-| Basis / evidence schema                  | Implement typed records and validation                                        | `pydantic`                                        |
-| T0–T3 scoring                            | Implement evidence levels and dependency caps                                 | `pydantic, networkx`                              |
-| Content-addressed evidence               | Canonical JSON and cryptographic hashes                                       | `rfc8785` (plus stdlib `hashlib`)                 |
-| Provenance                               | Trace sources, calculations and dependencies                                  | `prov, networkx`                                  |
-| Portable evidence packages               | Export interoperable research records                                         | `rocrate`                                         |
-| Digital signatures                       | Sign and verify evidence payloads                                             | `cryptography`                                    |
-| Reproducible workflows                   | Execute analysis DAGs and reruns                                              | `snakemake`                                       |
-| Verification tests                       | Benchmarks, property tests and regressions                                    | `pytest, hypothesis, pytest-benchmark`            |
-| Engineering reports / 2D plots           | Graphs, heatmaps, PDF, DOCX and spreadsheets                                  | `matplotlib, typst, python-docx, openpyxl`        |
+| Capability                               | Expected result                                                               | Python package(s)                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------ |
+| CAD solids / STEP                        | Parametric geometry, B-Rep, STEP import/export                                | `build123d, cadquery-ocp-novtk`            |
+| BIM / IFC                                | Building objects and properties                                               | `ifcopenshell`                             |
+| 2D CAD / DXF                             | Layers, blocks, entities and drawings                                         | `ezdxf`                                    |
+| Spreadsheets                             | Create and edit XLSX files, evaluate and verify formulas                      | `openpyxl`, `ironcalc`                     |
+| Mesh generation                          | Surface/volume mesh, B-Rep meshing, physical groups                           | `netgen-mesher` / `gmsh`                   |
+| Mesh conversion                          | FEM/CFD format and field exchange                                             | `meshio`                                   |
+| Geometry QA                              | Watertightness, 3D manifold booleans, topology, intersections                 | `trimesh, manifold3d, shapely, rtree`      |
+| 3D simulation images                     | Mesh/scalar fields, slices, streamlines, PNG screenshots                      | `pyvista`                                  |
+| Interactive simulation views             | Standalone HTML assets; Model viewers do not execute HTML                     | `plotly`                                   |
+| Simulation animations                    | Rendered frame sequences; GIF and MP4 through the bundled encoder             | `imageio, imageio-ffmpeg`                  |
+| Point-cloud registration                 | Denoise, align and compare scans                                              | `open3d, laspy`                            |
+| GIS / site data                          | Vector queries, coordinate systems                                            | `geopandas, pyproj`                        |
+| Terrain rasters                          | DEM and geospatial raster I/O                                                 | `rasterio`                                 |
+| Section properties                       | Area, inertia, torsion, warping, plastic moduli                               | `sectionproperties`                        |
+| Frame / truss / plate FEA                | Member forces, reactions, deflection, P–Delta, tension/compression-only       | `PyNiteFEA`                                |
+| Structural modes / linear buckling       | Generalized eigenmodes and linearized stability                               | `scikit-fem, scipy`                        |
+| Geotechnical springs                     | Idealized Winkler foundation, mat subgrade and nodal spring response          | `PyNiteFEA, scipy`                         |
+| Multibody dynamics / flexible contact    | Rigid/flexible bodies, joints, collisions, nonlinear time-history integration | `exudyn`                                   |
+| Custom FEM / 3D linear elasticity        | Weak forms, 3D linear stress and modal prototypes                             | `scikit-fem`                               |
+| Nonlinear 3D solid mechanics (prototype) | Large deformations, hyperelasticity, automatic differentiation, continuation  | `felupe, scikit-fem`                       |
+| Sparse PDE linear systems                | Krylov solvers, sparse assembly and multigrid preconditioning                 | `scipy, pyamg`                             |
+| Optimized numerical kernels              | JIT-compile custom CPU numerical loops                                        | `numba, numpy`                             |
+| Fatigue screening                        | Rainflow cycles, S–N life, cumulative damage                                  | `pylife, rainflow`                         |
+| Structural criterion checks              | Evaluate engineer-approved allowables                                         | `numpy, pint`                              |
+| Topology prototypes                      | Explore candidate layouts, not final designs                                  | `scikit-fem, pymoo`                        |
+| Pipe / duct sizing                       | Pressure drops, friction, flow correlations                                   | `fluids, scipy`                            |
+| Incompressible CFD                       | 2D/3D Navier—Stokes, velocity and pressure fields                             | `phiflow`                                  |
+| Lattice Boltzmann CFD                    | 1D/2D/3D numerical flow simulations                                           | `pylbm`                                    |
+| CFD-to-heat prototype                    | Script fluid boundary fields into solid heat PDE                              | `phiflow, FiPy`                            |
+| Heat exchangers                          | Heat-transfer correlations and sizing                                         | `ht, fluids`                               |
+| Fluid properties                         | Enthalpy, density, phase properties                                           | `CoolProp, thermo`                         |
+| Refrigeration / heat pumps               | Refrigerant cycle and state calculations                                      | `CoolProp, ht`                             |
+| Ground-source heat pumps                 | Borehole field thermal response                                               | `pygfunction`                              |
+| Psychrometrics                           | Dew point, humidity, moist-air enthalpy                                       | `psychrolib, CoolProp`                     |
+| Transient heat / transport PDE           | Finite-volume diffusion, advection and reaction terms                         | `FiPy`                                     |
+| Reaction kinetics / combustion           | Chemical equilibrium, species, reactors                                       | `cantera`                                  |
+| Smoke tracer prototype                   | Advection—diffusion of prescribed species (not fire CFD)                      | `FiPy`                                     |
+| Room acoustics                           | Reverberation, impulse responses                                              | `pyroomacoustics`                          |
+| Water networks                           | Pipe flow, pressure and network quality                                       | `wntr`                                     |
+| Stormwater / sewer hydraulics            | Rainfall, runoff, routing and sewer flows                                     | `pyswmm, swmm-toolkit`                     |
+| Groundwater time-series                  | Simulate and calibrate groundwater heads over time                            | `pastas`                                   |
+| Groundwater PDE (prototype)              | Script Darcy flow with prescribed hydraulic coefficients                      | `scikit-fem, scipy`                        |
+| Flood modelling (2D)                     | Shallow-water overland depth, velocity, extent                                | `landlab`                                  |
+| Bridge scour screening                   | Calculate approved empirical envelopes                                        | `numpy, scipy`                             |
+| Solar PV                                 | Irradiance and photovoltaic yield                                             | `pvlib`                                    |
+| Solar shadow screening                   | Solar positions and ray/geometry intersection                                 | `pvlib, trimesh, manifold3d`               |
+| Daylight simulation                      | Ray-traced illuminance, daylight factor and glare metrics                     | `pyradiance`                               |
+| Simple building thermal model            | Scripted thermal RC-network energy balances                                   | `scipy, control`                           |
+| Whole-building energy simulation         | Dynamic multizone building energy and HVAC simulation                         | `pyenergyplus-lbnl`                        |
+| Battery simulation                       | Cell electrochemistry, charge/discharge and aging models                      | `pybamm`                                   |
+| RF / microwave networks                  | S-parameters, signal-chain and transmission-line analysis                     | `scikit-rf`                                |
+| Electromagnetic fields (prototype)       | 3D Maxwell FDTD wave propagation                                              | `fdtd`                                     |
+| Electrical power flow                    | AC/DC networks and faults                                                     | `pandapower`                               |
+| Circuit netlists                         | Describe connectivity, run ERC, and export KiCad 10 netlists                  | `skidl`                                    |
+| Schematic previews                       | Draw circuit diagrams and emit SVG                                            | `schemdraw`                                |
+| Linear circuit analysis                  | Symbolic transfer functions and impedances                                    | `lcapy`                                    |
+| PCB manufacturing review                 | Read Gerber and Excellon files and render previews                            | `gerbonara`                                |
+| Energy-grid optimization                 | Generation, storage, LP/MILP dispatch studies                                 | `pypsa, highspy`                           |
+| Controls                                 | State space, stability and response                                           | `control, scipy`                           |
+| Sensor analysis                          | Filter, align and assess time series                                          | `pandas, scipy`                            |
+| Sensitivity                              | Sobol, Morris and input influence                                             | `SALib`                                    |
+| Uncertainty / reliability                | Uncertainty propagation and reliability                                       | `openturns`                                |
+| Constrained optimization                 | LP/MILP/QP/conic solvers and multiobjective Pareto search                     | `scipy, highspy, clarabel, pymoo`          |
+| Multidisciplinary optimization           | Coupled models and derivatives                                                | `openmdao`                                 |
+| Preliminary wing aerostructural analysis | Coupled vortex-lattice aerodynamics and beam structures                       | `openaerostruct`                           |
+| One-way fluid-to-structure prototype     | Apply computed fluid loads to scripted elastic model                          | `phiflow, scikit-fem`                      |
+| Manufacturability screening              | Offsets, thickness and manifold geometry checks                               | `build123d, trimesh, manifold3d`           |
+| Scan-based inspection                    | Compare measured cloud with model                                             | `open3d, laspy`                            |
+| Units / dimensions                       | Convert quantities, detect unit errors                                        | `pint`                                     |
+| Basis / evidence schema                  | Implement typed records and validation                                        | `pydantic`                                 |
+| T0–T3 scoring                            | Implement evidence levels and dependency caps                                 | `pydantic, networkx`                       |
+| Content-addressed evidence               | Canonical JSON and cryptographic hashes                                       | `rfc8785` (plus stdlib `hashlib`)          |
+| Provenance                               | Trace sources, calculations and dependencies                                  | `prov, networkx`                           |
+| Portable evidence packages               | Export interoperable research records                                         | `rocrate`                                  |
+| Digital signatures                       | Sign and verify evidence payloads                                             | `cryptography`                             |
+| Reproducible workflows                   | Execute analysis DAGs and reruns                                              | `snakemake`                                |
+| Verification tests                       | Benchmarks, property tests and regressions                                    | `pytest, hypothesis, pytest-benchmark`     |
+| Engineering reports / 2D plots           | Graphs, heatmaps, PDF, DOCX and spreadsheets                                  | `matplotlib, typst, python-docx, openpyxl` |
 
-This is a capability map for the declared library families, not a claim that every workflow is a turnkey solver. The project includes these families in the shared base environment. ANUGA (`flood-gpl`) is optional and excluded from both standard desktop and server profiles. Consult the selected package’s own license and API when preparing a worker or distributing results.
+These library families are declared in the shared sandbox profile. Native packages can differ across platforms. Confirm availability in the intended worker and consult the package’s licence and API before distributing work.
+
+## DWG Conversion [#dwg-conversion]
+
+Use `dwgdxf` to convert a mounted DWG to DXF with the bundled WebAssembly converter. For user-supplied files, set a memory and fuel budget. If strict DXF parsing fails, use `ezdxf.recover`, inspect the audit, and check the rendered geometry against the source before relying on the conversion.
+
+```python
+import io
+
+import ezdxf
+from dwgdxf import DwgConverter
+from ezdxf import recover
+
+file_id = "mounted-dwg-id"
+converter = DwgConverter(memory_limit_bytes=256 * 1024**2, fuel_limit=50_000_000_000)
+dxf_bytes = converter.convert(get_external_files(file_id)[file_id])
+
+try:
+    drawing = ezdxf.read(io.StringIO(dxf_bytes.decode("utf-8")))
+except ezdxf.DXFStructureError:
+    drawing, audit = recover.read(io.BytesIO(dxf_bytes))
+    print(f"DXF recovery reported {len(audit.errors)} errors and {len(audit.fixes)} fixes")
+
+emit_output(drawing, kind="dxf")
+```
 
 ## Visual Results and Runtime Limits [#visual-results-and-runtime-limits]
 
 Use [Matplotlib](https://matplotlib.org/stable/users/explain/figure/backends.html) with `Agg` for PNG/SVG charts, and [PyVista](https://docs.pyvista.org/) for off-screen mesh/field screenshots. Plotly can generate standalone HTML; [Kaleido static export requires Chrome/Chromium](https://plotly.com/python/static-image-export/), which is not a dependency of this Python profile.
 
-Jobs run in worker processes with network, subprocess and sensitive-host-path guards. The process adapter permits the locked environment’s bundled FFmpeg, Radiance and EnergyPlus executables; arbitrary shell commands, Python child processes and network sockets remain blocked. Snakemake workflows that launch arbitrary external commands require a separate worker. Use `from Pynite import FEModel3D` for PyNiteFEA and `import phi` for PhiFlow; their distribution names differ from their import names.
+Jobs run in worker processes with network, subprocess and sensitive-host-path guards. The process adapter permits the locked environment’s bundled FFmpeg, Radiance and EnergyPlus executables. Arbitrary shell commands, Python child processes and network sockets remain blocked. Snakemake workflows that launch arbitrary external commands require a separate worker. Use `from Pynite import FEModel3D` for PyNiteFEA and `import phi` for PhiFlow; their distribution names differ from their import names.
+
+The cloud worker provides `kicad-cli` through `os.environ["KICAD_CLI"]` for PCB DRC, Gerbers, drill, SVG, DXF, STEP, and position files. Put the board path last in the argument list. Declare the board with `emit_output(board_path, kind="kicad")` once the `.kicad_pcb` file exists in the job workspace. Scopture saves the front and back SVG plots as pages. Additional layer SVGs produced by a multi-layer export also appear in **Spaces**. Model mode caches 3D geometry separately and can reuse a STEP exported for the board during the same run. Keep extra fabrication files in the workspace until the script exits so Share can find them.
 
 Headless Linux images also need the native shared libraries required by their wheels, including OpenGL/X11 and OpenMP where applicable. Open3D’s Linux wheels require a sufficiently new glibc. Large native stacks belong in container-backed workers rather than ordinary Lambda zip deployments. These constraints are part of deployment verification, not capabilities Python dependencies alone can guarantee.
-
-The numerical libraries enable custom finite-element, finite-volume, CFD, thermal and optimization workflows. They do not supply a validated general industrial turbulence, plasticity/contact, aquifer, fire or two-way fluid/structure solver. Define inputs, units, mesh, boundary conditions and numerical methods explicitly; check convergence and benchmark results before using them for engineering decisions. Library availability indicates computability, not physical validation, standards compliance or an authorized design release.

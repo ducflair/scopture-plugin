@@ -53,17 +53,18 @@ The API is supplied by a compatible execution host, including the `ducpy` tessel
 
 ## Output Kinds [#output-kinds]
 
-| Kind and renderer | Artifact                                                                                | Viewer                       |
-| ----------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
-| `parametric`      | JSON tessellation payload, `application/json`                                           | Interactive CAD 3D           |
-| `ifc`             | IFC bytes, `application/x-ifc`, plus a separate JSON preview when geometry is available | IFC 3D                       |
-| `dxf`             | DXF bytes, `application/dxf`                                                            | Inline PDF spaces and layers |
-| `dwg`             | DWG bytes or a workspace file                                                           | Inline PDF spaces and layers |
-| `image`           | Image bytes, default `image/png`                                                        | Inline image                 |
-| `svg`             | SVG text or bytes, `image/svg+xml`                                                      | Inline vector artwork        |
-| `pdf`             | PDF bytes, `application/pdf`                                                            | Inline PDF pages             |
-| `xlsx`            | XLSX bytes, openpyxl Workbook, or a workspace file                                      | Inline workbook sheets       |
-| `table`           | JSON records or columns and rows, `application/json`                                    | Table                        |
+| Kind and renderer | Artifact                                                                                | Viewer                            |
+| ----------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
+| `parametric`      | JSON tessellation payload, `application/json`                                           | Interactive CAD 3D                |
+| `ifc`             | IFC bytes, `application/x-ifc`, plus a separate JSON preview when geometry is available | IFC 3D                            |
+| `kicad`           | Kicad PCB file, `.kicad_pcb`                                                            | Inline SVG and Interactive CAD 3D |
+| `dxf`             | DXF bytes, `application/dxf`                                                            | Inline PDF spaces and layers      |
+| `dwg`             | DWG bytes or a workspace file                                                           | Inline PDF spaces and layers      |
+| `image`           | Image bytes, default `image/png`                                                        | Inline image                      |
+| `svg`             | SVG text or bytes, `image/svg+xml`                                                      | Inline vector artwork             |
+| `pdf`             | PDF bytes, `application/pdf`                                                            | Inline PDF pages                  |
+| `xlsx`            | XLSX bytes, openpyxl Workbook, or a workspace file                                      | Inline workbook sheets            |
+| `table`           | JSON records or columns and rows, `application/json`                                    | Table                             |
 
 ### Build123d Output Contract [#build123d-output-contract]
 
