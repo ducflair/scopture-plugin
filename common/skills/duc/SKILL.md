@@ -2,13 +2,13 @@
 name: duc
 description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.3.5"
+  version: "1.4.0"
 ---
 # DUC Core Canvas Library Skill
 
 The `ducpy` Python library provides a fast, developer-friendly interface to read, write, search, and manipulate `.duc` project-state files. Under the hood, a current `.duc` file is a **gzip-compressed SQLite database**.
 
-This skill deliberately stays compact. Concepts, schema tables, and worked examples are bundled directly inside the relative `./docs/`, `./docs-ducpy/`, and `./docs-sql/` folders of this skill.
+This skill deliberately stays compact. Concepts and worked examples are bundled inside the relative `./docs/` and `./docs-ducpy/` folders of this skill; the hosted API and SQL schema references are linked below.
 
 ---
 
@@ -18,7 +18,7 @@ Agents must adhere strictly to this priority order:
 
 1. **Runtime introspection of the installed `ducpy` package**
 2. **Hosted [`ducpy` API reference](https://ducflair.github.io/duc/reference/python/)** (indexed in `./docs-ducpy/llms.txt`)
-3. **Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)
+3. **Hosted [SQLite schema reference](https://ducflair.github.io/duc/reference/sql/)** (indexed in `./docs-sql/llms.txt`)
 4. **Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)
 5. **Existing worked examples** (`./docs-ducpy/examples.md`)
 
@@ -29,7 +29,7 @@ Agents must adhere strictly to this priority order:
 
 > [!TIP]
 > **Runtime Environment for Testing & Introspection**
-> Use `scopture run-python <file.duc>` via the CLI (or `run_python_code` via MCP) to test code and introspect `ducpy` against a real drawing. It has the full engineering stack pre-installed and is read-only unless `update_drawing(...)` is called. Don't set up a local Python environment.
+> Use `scopture run-python <file.duc>` via the CLI or `run_python_code` via MCP to inspect and test `ducpy` against a real drawing in Scopture's managed sandbox. The drawing stays read-only unless the script calls `update_drawing(...)`. For engineering workflows, see the [Engineering Toolkit](../scopture/docs/guides/engineering-toolkit.md).
 
 ---
 

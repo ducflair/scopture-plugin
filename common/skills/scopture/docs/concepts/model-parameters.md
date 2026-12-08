@@ -69,7 +69,7 @@ emit_output(wall, kind="parametric")
 
 When a shared value changes, Scopture marks dependent output as stale. With execution available, it regenerates the model cache, saves the output artifact, and updates the thumbnail in the background. Desktop uses its native Python sandbox for both local and remote drawings; browser and mobile use the authorized paid cloud sandbox. See [Python Sandbox](/docs/automation/python-sandbox) for execution contexts, available packages and runtime limits. A parameter module can therefore drive several coordinated views or assemblies.
 
-A current saved artifact can be displayed when a drawing reopens without executing its Python again. The declared output selects the viewer, so the same Model Element can produce CAD, DXF, an image, SVG, PDF, or a table. See [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element) for `emit_output(...)` and the stored output contract.
+A current saved artifact can be displayed when a drawing reopens without executing its Python again. The declared output selects the viewer, so a Model Element can produce CAD, DXF, an image, SVG, PDF, or a table. A KiCad output provides a 2D board view on the canvas and opens 3D geometry in Model mode. See [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element) for `emit_output(...)` and the stored output contract.
 
 To emit a diagram, call `emit_output(get_svg_from_mermaid(source), kind="svg")`. See [Emit a Mermaid Diagram](/docs/automation/python-sandbox#emit-a-mermaid-diagram) for a complete example.
 

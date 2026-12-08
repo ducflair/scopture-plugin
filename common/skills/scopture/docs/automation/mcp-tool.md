@@ -99,7 +99,7 @@ The remote MCP server operates on remote drawings. Local `.duc` files and native
 
 The Python environment is an isolated Python 3.12 sandbox with Duc-aware drawing helpers and engineering libraries including NumPy, SciPy, SymPy, Pint, pandas, Matplotlib, and Fluids. It can read the current `.duc` data, resolve referenced files, perform engineering calculations, and submit drawing changes.
 
-Model source declares one typed artifact with `emit_output(...)`. Its envelope identifies the renderer, MIME type, content hash, code and input fingerprints, and runtime version. This contract supports parametric 3D, IFC, DXF, image, SVG, PDF, and table outputs. A returned artifact is separate from a drawing mutation: use drawing updates when the operation must change the Model Element or its referenced files. See [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element) for the API and persistence fields.
+Model source declares one typed artifact with `emit_output(...)`. Its envelope identifies the renderer, MIME type, content hash, code and input fingerprints, and runtime version. This contract supports parametric 3D, IFC, DXF, KiCad, image, SVG, PDF, and table outputs. A returned artifact is separate from a drawing mutation. Use drawing updates when the operation must change the Model Element or its referenced files. See [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element) for the API and persistence fields.
 
 For an IfcOpenShell model, use `emit_output(ifc_model, kind="ifc")` to retain the IFC file and its IFC renderer. `show(ifc_model)` uses the default parametric capture and does not declare an IFC artifact.
 

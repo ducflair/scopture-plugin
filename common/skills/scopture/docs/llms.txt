@@ -13,6 +13,15 @@
   - [Charter, Issues, and Decisions](/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -36,6 +45,15 @@
   - [Charter, Issues, and Decisions](/pt/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/pt/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/pt/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/pt/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/pt/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/pt/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/pt/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/pt/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/pt/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/pt/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/pt/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -59,6 +77,15 @@
   - [Charter, Issues, and Decisions](/es/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/es/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/es/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/es/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/es/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/es/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/es/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/es/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/es/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/es/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/es/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -82,6 +109,15 @@
   - [Charter, Issues, and Decisions](/fr/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/fr/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/fr/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/fr/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/fr/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/fr/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/fr/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/fr/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/fr/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/fr/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/fr/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -105,6 +141,15 @@
   - [Charter, Issues, and Decisions](/de/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/de/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/de/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/de/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/de/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/de/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/de/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/de/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/de/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/de/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/de/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -128,6 +173,15 @@
   - [Charter, Issues, and Decisions](/ja/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/ja/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/ja/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/ja/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/ja/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/ja/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/ja/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/ja/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/ja/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/ja/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/ja/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -151,6 +205,15 @@
   - [Charter, Issues, and Decisions](/zh/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/zh/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/zh/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/zh/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/zh/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/zh/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/zh/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/zh/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/zh/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/zh/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/zh/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -174,6 +237,15 @@
   - [Charter, Issues, and Decisions](/ru/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/ru/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/ru/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/ru/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/ru/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/ru/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/ru/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/ru/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/ru/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/ru/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/ru/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -197,6 +269,15 @@
   - [Charter, Issues, and Decisions](/ar/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/ar/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/ar/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/ar/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/ar/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/ar/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/ar/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/ar/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/ar/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/ar/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/ar/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.
@@ -220,6 +301,15 @@
   - [Charter, Issues, and Decisions](/hi/docs/concepts/charter-issues-and-decisions): How Scopture turns project intent and review activity into an accessible decision trail.
   - [Versions and Revisions](/hi/docs/concepts/versions-and-revisions): How to inspect, preserve, and recover meaningful project states in Scopture.
   - [Drawings, Sharing, and Export](/hi/docs/concepts/drawings-sharing-and-export): How Scopture stores, shares, collaborates on, and exports drawings.
+- Guides
+  - [Sheet Plotting Layout Content Organization](/hi/docs/guides/sheet-plotting-layouts): Twelve composition templates for organizing engineering and architectural plots within a sheet.
+  - Engineering Toolkit
+    - [Engineering Toolkit](/hi/docs/guides/engineering-toolkit): Maps of what you can model, analyse, and review in Scopture's Python environment, organised by engineering discipline.
+    - [Architecture](/hi/docs/guides/engineering-toolkit/architecture): Author and query BIM, explore massing and plans, and run daylight, energy, comfort, and acoustic studies in Scopture's Python environment.
+    - [Civil Engineering](/hi/docs/guides/engineering-toolkit/civil-engineering): Work with survey and terrain, earthworks, alignments, structures, geotechnics, and water networks in Scopture's Python environment.
+    - [Mechanical Engineering](/hi/docs/guides/engineering-toolkit/mechanical-engineering): Model parametric parts and assemblies, derive drawings from 3D, and analyse structures, mechanisms, and thermal-fluid systems in Scopture.
+    - [Electrical Engineering](/hi/docs/guides/engineering-toolkit/electrical-engineering): Define circuits as code, draw schematics, review PCBs and fabrication outputs, and analyse power, RF, and battery systems in Scopture.
+    - [Aerospace Engineering](/hi/docs/guides/engineering-toolkit/aerospace-engineering): Model airframe and spacecraft geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission trades in Scopture.
 
 - ** Automation **
 - [AI Providers](/hi/docs/automation/ai-providers): Connect ChatGPT, Claude, Gemini, Copilot, Grok, and Perplexity to your Scopture drawings.

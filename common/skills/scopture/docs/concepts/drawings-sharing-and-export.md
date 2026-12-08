@@ -85,6 +85,8 @@ Scopture can export a portable `.duc` drawing or produce presentation and interc
 
 An image or PDF export communicates a view. A model export communicates geometry. A `.duc` export is intended for continuing with the drawing and its project context. Choose the output according to what the recipient must inspect or continue editing.
 
+For a selected Model Element, choose **Selection** in Share to export its own files. An SVG Model Element offers its original SVG and PDF or PNG renditions. STEP imports offer the original file. In Model mode, STEP export can also generate a file from edited model geometry.
+
 For what the portable file contains and how it is structured, see the [Duc architecture](https://duc.ducflair.com/docs/concepts/architecture).
 
 <Callout type="warn" title="Sharing and export are separate permissions">

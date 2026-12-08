@@ -1,8 +1,8 @@
 ---
 name: scopture
-description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, Typst documents, PDFs, whole-drawing python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
+description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.3.5"
+  version: "1.4.0"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -23,33 +23,28 @@ This skill focuses strictly on **live canvas synchronization**, using the **Scop
 Scopture provides a full Python runtime environment that operates against the **drawing as a whole**. It is **not bound or scoped to any individual element**.
 
 * **Whole-Drawing Operations**: The runtime is not limited to an isolated element or an embedded script container. Code executes with holistic visibility over the entire drawing, able to inspect elements, compute canvas-wide layouts, coordinate alignments, manage layers and groups, and orchestrate complex multi-element assemblies (e.g., schematics, floor plans, structural grids, or multi-view mechanical drawings).
-* **Engineering & Scientific Stack**: Use the maintained [Python Sandbox reference](./docs/automation/python-sandbox) for the shared Python 3.12 capability map, output types and embedded helpers. Desktop prefers its managed sandbox even for remote drawings; browser/mobile require an authorized cloud worker. Installed packages do not bypass network/process guards or establish physical validation. Keep reusable geometry in one Model Element and import it into individual studies.
+* **Engineering workflows**: Read the relevant [Engineering Toolkit guide](./docs/guides/engineering-toolkit.md) before choosing libraries or planning a study. Resolve its `/docs/` links to Markdown in the bundled `./docs/` folder. Use the [sandbox capability table](./docs/automation/python-sandbox.md#capability-mapping) to check availability and the [embedded helpers](./docs/automation/python-sandbox.md#embedded-methods-and-values) to implement the job.
 * **Unified Batch Generation**: A single Python execution can generate, reposition, or update dozens of elements, create layers, instantiate blocks, and update global states in one unified patch.
 * **Execution Surfaces**: This drawing-level runtime environment can be invoked via the Scopture MCP server (`run_python_code`) against an active live canvas, or headlessly via the CLI (`scopture run-python`) against local or remote `.duc` drawings. Both surfaces are read-only by default and only modify drawing state if `update_drawing(patch)` is explicitly called; use them directly to test code against the drawing instead of setting up a local Python environment.
 
 ---
 
-## Choosing a Geometry Engine
+## Choosing a Model Output
 
-Choose by what the output is for, not only by the object's category. Use the live `run_python_code` tool description for the exact output contract and helper calls.
-
-* **IFC (`ifcopenshell`)**: The result is a building or infrastructure element that needs BIM semantics: walls, slabs, structural frames, doors, windows, building MEP (ducts, pipes, conduit, panels).
-* **`build123d` (default)**: Manufactured or discrete 3D geometry: parts, brackets, assemblies, enclosures, robotics, tooling, electrical hardware such as housings and mounts.
-* **Mixed cases**: Equipment or fittings inside a building follow the deliverable. Use IFC if it must appear in the building model, `build123d` if it is a part to be made. If unclear, ask the user.
-* **`ezdxf`**: Only when DXF itself is needed, such as interchange, CNC or laser paths, or layer-based drafting conventions. For ordinary 2D content on the canvas, use native DUC elements.
-
-> The Python sandbox can produce more than 3D models. Choose the output form by whether the result should stay editable on the canvas.
+Use the [output contract](./docs/automation/python-sandbox.md#output-contract) and the live `run_python_code` description for supported output kinds and helper calls.
 
 * **Native DUC elements**: Use for anything the user may select, restyle, or dimension: schematics, wiring diagrams, P&IDs, tables, annotations, and text. Compute with the engineering stack, then emit elements.
 * **Raster images (PNG/JPEG)**: Use for computed, read-only visuals such as matplotlib plots, simulation contours, heatmaps, and renders. PNG for plots and diagrams, JPEG for photographic content.
 * **SVG**: Use when vector fidelity matters but element-by-element editing does not, such as charts or vector artwork. If it needs to stay editable, rebuild it as native elements. Check the `ducsvg` adapter reference for conversion options.
+* **CAD interchange**: Use the [DWG conversion workflow](./docs/automation/python-sandbox.md#dwg-conversion) when you need to inspect DWG geometry as DXF.
+* **KiCad boards**: Emit the workspace `.kicad_pcb` with `emit_output(board_path, kind="kicad")`. Use the 2D canvas SVG to review the board layout and Model mode to inspect 3D geometry. See the [electrical engineering guide](./docs/guides/engineering-toolkit/electrical-engineering.md).
 * **Mermaid diagrams**: For a Python Model Element, use the sandbox built-in `get_svg_from_mermaid(source, *, css="")`. Emit the SVG once from the rendering root with `emit_output(get_svg_from_mermaid(source), kind="svg")`. Multiline source can include common indentation and surrounding blank lines, using `"""` syntax is favorable. The optional `css` accepts inline `--pele-*` declarations such as `--pele-surface: #e5eeff;` and defaults to the Scopture theme.
-* **PDF / Typst**: Use for documents such as data sheets, calculation reports, and specification summaries. Typst sources are validated by the sandbox on submit.
-* **Delivery**: Embed files through the patch's `external_files` map and reference them from an element. Follow the live `run_python_code` description for the exact fields.
+* **Typst documents**: Put editable Typst source in a Doc Element's `text`. Submit it with `update_drawing(patch)` in `run_python_code`; the sandbox compiles the source and saves the PDF with the element.
+* **Document attachments**: Include small new files as `ducpy` external-file records keyed by file ID in the same patch's `external_files` map. Set the active revision's `source_name` and reference `/scopture-files/<fileId>/<sanitized-source-name>` in Typst. Keep ASCII letters, digits, `.`, `_`, and `-` and replace other filename characters with `_` after trimming. Reuse existing drawing attachments by ID. For an agent-local file, read it before invoking the sandbox and pass its bytes in the script, since the sandbox cannot read the agent's local path.
 * **Modular Model Elements**: For complex assemblies, compose designs from modular Model Elements using `from duc_model.<element_id> import ...` as documented in the **`duc`** skill.
 * **Non-Destructive Section Views**: For cross-sections or cutaways, configure `viewerState.clipping` on the Model Element or pass `--view-config` to `scopture render`. Never perform destructive boolean cuts on CAD geometry. See **`duc`** skill for design standards.
 
-Stay within the installed stack (`numpy`, `scipy`, `sympy`, `pint`, `pandas`, `matplotlib`, `fluids`). Do not promise FEA, raytraced rendering, or other image libraries unless a job confirms they are installed. Verify results with the Visual QA loop.
+Confirm platform-dependent libraries in the target worker and verify results with the Visual QA loop.
 
 ---
 
@@ -77,10 +72,6 @@ The sandbox mounts authorized inputs into a temporary workspace, captures standa
 > [!IMPORTANT]
 > **Direct Patch Rule**
 > The injected drawing-update helper accepts dictionary/object input and performs serialization plus embedded Python/Typst validation inside the sandbox. Do not call `serialize_duc()` merely to submit builder-created elements.
-
-### Engineering Python Stack
-
-For complex calculations, physical simulations, and engineering problem solving, the sandbox includes `numpy`, `scipy`, `sympy`, `pint`, `pandas`, `matplotlib`, and `fluids`. Turn results into drawing elements or model artifacts. For spreadsheets, use `openpyxl` to build a workbook and `ironcalc` to verify formulas. Emit XLSX from the rendering root with `emit_output(workbook, kind="xlsx")`, or add an existing workbook as a Table element. See [Python Sandbox](docs/automation/python-sandbox.md) for the output contract.
 
 ---
 
@@ -127,7 +118,7 @@ Combine parameters with `&` when needed, for example `/w/<drawingId>?element=<el
 
 ## Visual QA and Verification Loop
 
-For presentations and custom PDF layouts, create one plot per slide or sheet. Position the content inside each plot at the intended page dimensions. Plot-mode PDF export produces one page per plot, so verify the page sequence and bounds in the exported PDF.
+For presentations and custom PDF layouts, create one plot per slide or sheet. Position the content inside each plot at the intended page dimensions. Follow the [sheet plotting layout guide](./docs/guides/sheet-plotting-layouts.md) for standard engineering sheet compositions and consistent placement of primary views, details, legends, and title blocks. Plot-mode PDF export produces one page per plot, so verify the page sequence and bounds in the exported PDF.
 
 Approach drawings with a critical eye. Do not declare success before the asynchronous update has been applied and the visible result has been inspected when a live client is available.
 
