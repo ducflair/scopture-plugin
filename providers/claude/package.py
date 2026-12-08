@@ -14,9 +14,10 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from package_common import copy_directory, merge_json_objects, package_root_contents_zip
 
 DUCPY_REFERENCE = "https://ducflair.github.io/duc/reference/python/"
+SQL_REFERENCE = "https://ducflair.github.io/duc/reference/sql/"
 
 
-def trim_ducpy_reference(package_root: Path) -> None:
+def trim_hosted_references(package_root: Path) -> None:
     duc_skill = package_root / "skills" / "duc"
     reference = duc_skill / "docs-ducpy"
     shutil.rmtree(reference / "autoapi")
@@ -26,17 +27,42 @@ def trim_ducpy_reference(package_root: Path) -> None:
             content = re.sub(r"(?<=\]\()autoapi/", DUCPY_REFERENCE + "autoapi/", content)
             path.write_text(content, encoding="utf-8")
 
+    sql_reference = duc_skill / "docs-sql"
+    (sql_reference / "schema.md").unlink()
+    sql_index = sql_reference / "llms.txt"
+    sql_index.write_text(
+        re.sub(
+            r"(?<=\]\()schema\.md#",
+            SQL_REFERENCE + "#",
+            sql_index.read_text(encoding="utf-8"),
+        ),
+        encoding="utf-8",
+    )
+
     skill = duc_skill / "SKILL.md"
     content = skill.read_text(encoding="utf-8")
     old_reference = "**Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)"
-    if old_reference not in content:
-        raise ValueError("The DUC skill's bundled API reference entry has changed.")
-    content = content.replace(
-        old_reference,
-        f"**Hosted [`ducpy` API reference]({DUCPY_REFERENCE})** (indexed in `./docs-ducpy/llms.txt`)",
-    ).replace(
-        "Detailed API signatures, concepts, schema tables, and worked examples are bundled directly",
-        "Concepts, schema tables, and worked examples are bundled directly",
+    old_sql_reference = "**Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)"
+    old_summary = (
+        "Detailed API signatures, concepts, schema tables, and worked examples are bundled directly "
+        "inside the relative `./docs/`, `./docs-ducpy/`, and `./docs-sql/` folders of this skill."
+    )
+    if not all(marker in content for marker in (old_reference, old_sql_reference, old_summary)):
+        raise ValueError("The DUC skill's bundled reference entries have changed.")
+    content = (
+        content.replace(
+            old_reference,
+            f"**Hosted [`ducpy` API reference]({DUCPY_REFERENCE})** (indexed in `./docs-ducpy/llms.txt`)",
+        )
+        .replace(
+            old_sql_reference,
+            f"**Hosted [SQLite schema reference]({SQL_REFERENCE})** (indexed in `./docs-sql/llms.txt`)",
+        )
+        .replace(
+            old_summary,
+            "Concepts and worked examples are bundled inside the relative `./docs/` and `./docs-ducpy/` "
+            "folders of this skill; the hosted API and SQL schema references are linked below.",
+        )
     )
     skill.write_text(content, encoding="utf-8")
 
@@ -96,7 +122,7 @@ def main() -> int:
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
         copy_directory(skills_source, package_root / "skills")
-        trim_ducpy_reference(package_root)
+        trim_hosted_references(package_root)
         package_root_contents_zip(package_root, output_zip)
 
     print(f"Created {output_zip}")
