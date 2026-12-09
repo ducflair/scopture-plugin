@@ -49,8 +49,8 @@ def validate_portable_agent_plugin(plugin_dir: Path) -> tuple[list[str], list[st
         errors.append("Root plugin.json must contain a JSON object.")
         manifest = {}
     allowed_manifest_fields = {
-        "$schema", "name", "version", "description", "author", "homepage",
-        "repository", "license", "keywords", "extensions",
+        "$schema", "name", "displayName", "version", "description", "icon",
+        "author", "homepage", "repository", "license", "keywords", "extensions",
     }
     unknown_manifest_fields = set(manifest) - allowed_manifest_fields
     if unknown_manifest_fields:
@@ -60,7 +60,7 @@ def validate_portable_agent_plugin(plugin_dir: Path) -> tuple[list[str], list[st
     name = manifest.get("name")
     if not isinstance(name, str) or not name or not AGENT_PLUGIN_NAME_REGEX.fullmatch(name) or "--" in name or ".." in name:
         errors.append("Root plugin.json 'name' must use lowercase letters, numbers, hyphens, or periods and start/end alphanumerically.")
-    for field in ("version", "description", "homepage", "repository", "license"):
+    for field in ("version", "description", "displayName", "icon", "homepage", "repository", "license"):
         if field in manifest and not isinstance(manifest[field], str):
             errors.append(f"Root plugin.json '{field}' must be a string.")
     author = manifest.get("author")

@@ -84,6 +84,8 @@ def main() -> int:
     portable_manifest = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
     portable_manifest.pop("$schema", None)
     portable_manifest.pop("extensions", None)
+    # Claude listing icons must be relative paths bundled in the plugin; the Claude overlay owns that field.
+    portable_manifest.pop("icon", None)
     manifest_overlay = plugin_source / "manifest-overlay.json"
     manifest = merge_json_objects(
         portable_manifest, json.loads(manifest_overlay.read_text(encoding="utf-8"))

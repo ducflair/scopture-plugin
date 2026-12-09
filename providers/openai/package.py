@@ -36,6 +36,9 @@ def main() -> int:
     base_manifest = json.loads(base_manifest_source.read_text(encoding="utf-8"))
     manifest_overlay = json.loads(overlay_source.read_text(encoding="utf-8"))
     manifest = merge_json_objects(base_manifest, manifest_overlay)
+    # Portable directory listing fields are not part of the Agent Plugins schema; OpenAI listing data lives under extensions.
+    manifest.pop("displayName", None)
+    manifest.pop("icon", None)
     extensions = manifest.get("extensions", {})
     openai_extension = extensions.get("com.openai", {}) if isinstance(extensions, dict) else {}
     interface = openai_extension.get("interface", {}) if isinstance(openai_extension, dict) else {}
