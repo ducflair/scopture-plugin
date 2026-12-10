@@ -66,7 +66,7 @@ For a local `.duc` file, both commands work offline without signing in once Pyth
 
 For a remote drawing ID, both commands start a local worker even with the desktop app closed. Sign in and stay online to download the authorized snapshot and commit any changes. Add `--server` to either command to run the job on Scopture’s cloud. The CLI reports missing sign-in, denied access, and exhausted cloud allowance. See [Python Sandbox](/docs/automation/python-sandbox) for execution details.
 
-Model scripts use the same [`emit_output(...)` contract](https://duc.ducflair.com/docs/concepts/elements/model-element) as the desktop and cloud runtimes. Human output includes Python stdout/stderr; use `--json` to inspect artifact envelopes. `--model-output-kind none` suppresses artifacts, including explicit `emit_output` declarations, while preserving prints and drawing updates.
+Model scripts use the same `emit_output(...)` contract as the desktop and cloud runtimes. Human output includes Python stdout/stderr; use `--json` to inspect artifact envelopes. `--model-output-kind none` suppresses artifacts, including explicit `emit_output` declarations, while preserving prints and drawing updates.
 
 ## Apply a Drawing Patch [#apply-a-drawing-patch]
 

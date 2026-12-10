@@ -4,7 +4,7 @@
 
 Scopture exposes the relational contents of a `.duc` drawing through `ducpy.DucSQL`. Use MCP `run_sqlite` for remote drawings, or CLI `run-sql` for a local file or remote drawing ID. Both remote interfaces use the same validated backend operation.
 
-Resolve a named drawing with `list_available_drawings` before querying it. See the [Duc SQL schema](https://ducflair.github.io/duc/reference/sql/) for the drawing database model; inspect available tables and columns rather than assuming application database tables exist inside a `.duc` file.
+Resolve a named drawing with `list_available_drawings` before querying it. See the Duc SQL schema for the drawing database model; inspect available tables and columns rather than assuming application database tables exist inside a `.duc` file.
 
 ## Read One or More Drawings [#read-one-or-more-drawings]
 

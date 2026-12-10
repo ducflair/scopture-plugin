@@ -2,7 +2,7 @@
 name: scopture
 description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -152,4 +152,4 @@ Use the `scopture mcp` server to obtain active drawing context, inspect compact 
 - **Attribute errors or invalid schemas**: Retrieve the current `llms.txt` route and verify the installed builder stage, method, parameter, and return type.
 - **Screenshot pending**: Retry the identical screenshot arguments after `retryAfterMs`. Capture IDs are separate from Python jobs; `check_python_run_job` cannot poll them. A terminal error without a retry hint needs investigation, not a new crop or source edit.
 - **Element Overlaps & Clipping**: Execute the Visual QA verification loop (`get_drawing_screenshot`) and adjust bounding box offsets or coordinates accordingly.
-- **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements).
+- **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See Styling Elements.

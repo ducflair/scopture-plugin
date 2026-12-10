@@ -55,7 +55,7 @@ An embedded copy travels inside the saved `.duc`. A local link stores an explici
 
 Local links require native permission to read the target. A missing or inaccessible reference offers **Locate file**, which lets you choose the replacement and grant access. Changes to a linked source update its input revision so dependent model output can regenerate. Carry linked files with the drawing, or embed them, when handing the project to another device. Local links are restricted to desktop offline drawings and are not mounted in remote Python jobs.
 
-The storage structure, external-file identity, revisions, and active payload selection are defined by Duc rather than the Scopture interface. See [External Files & Revisions](https://duc.ducflair.com/docs/concepts/external-files) for those mechanics.
+The storage structure, external-file identity, revisions, and active payload selection are defined by Duc rather than the Scopture interface. See External Files & Revisions for those mechanics.
 
 ***
 
@@ -87,7 +87,7 @@ An image or PDF export communicates a view. A model export communicates geometry
 
 For a selected Model Element, choose **Selection** in Share to export its own files. An SVG Model Element offers its original SVG and PDF or PNG renditions. STEP imports offer the original file. In Model mode, STEP export can also generate a file from edited model geometry.
 
-For what the portable file contains and how it is structured, see the [Duc architecture](https://duc.ducflair.com/docs/concepts/architecture).
+For what the portable file contains and how it is structured, see the Duc architecture.
 
 <Callout type="warn" title="Sharing and export are separate permissions">
   Access to a public drawing does not necessarily allow its assets to be exported or its models to be opened in 3D. Configure those capabilities explicitly for the review being shared.

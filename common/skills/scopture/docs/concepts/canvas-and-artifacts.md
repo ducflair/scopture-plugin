@@ -20,7 +20,7 @@ Scopture can place 2D geometry, annotations, images, PDFs, documents, web refere
 | Organize the review          | Use frames, layers, groups, and search to control context and navigation                        |
 | Prepare an output            | Use plots or a selected canvas region to define what should be exported                         |
 
-The underlying element types, relationships, and storage rules belong to the Duc format. See [Elements](https://duc.ducflair.com/docs/concepts/elements/overview), [Document Elements](https://duc.ducflair.com/docs/concepts/elements/document-element), [Plot Elements](https://duc.ducflair.com/docs/concepts/elements/plot-element), and [Blocks](https://duc.ducflair.com/docs/concepts/elements/blocks) in the Duc documentation.
+The underlying element types, relationships, and storage rules belong to the Duc format. See Elements, Document Elements, Plot Elements, and Blocks in the Duc documentation.
 
 ## Model Review in Scopture [#model-review-in-scopture]
 
@@ -32,7 +32,7 @@ Use `get_svg_from_mermaid(source)` when your [Model Element outputs a Mermaid di
 
 An issue created during model inspection can return a reviewer to the relevant model location and viewing context. This connects a detailed geometry discussion back to the same issue and decision workflow used elsewhere in the drawing.
 
-For supported model sources, Python output contracts, external-file relationships, and stored viewer state, see [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element) in the Duc documentation.
+For supported model sources, Python output contracts, external-file relationships, and stored viewer state, see Model Elements in the Duc documentation.
 
 ## Mermaid in Typst Documents [#mermaid-in-typst-documents]
 

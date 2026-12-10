@@ -89,7 +89,7 @@ The selected TTF must be mounted for the job; declaring a name does not install 
 | `table`      | Structured table data                                                               |
 | `xlsx`       | Workbook bytes, an openpyxl Workbook, or a workspace XLSX path                      |
 
-A logic-only parameter/helper module needs no output. Imported dependencies’ `show(...)` and `emit_output(...)` calls do not replace the root output. HTML and video are not Model Element output kinds; keep them as explicit file assets where appropriate. See the [Model Element output contract](https://duc.ducflair.com/docs/concepts/elements/model-element) for supported values and envelope details.
+A logic-only parameter/helper module needs no output. Imported dependencies’ `show(...)` and `emit_output(...)` calls do not replace the root output. HTML and video are not Model Element output kinds; keep them as explicit file assets where appropriate. See the Model Element output contract for supported values and envelope details.
 
 Scopture retains the source SVG and renders a derived PDF on the canvas. Use DXF for scaled 2D CAD exchange and native DUC elements for independently editable objects.
 
@@ -130,7 +130,7 @@ The SVG uses the Scopture theme by default. The optional `css` argument accepts 
 
 Keep the source geometry in one Model Element. Import its solids, meshes, dimensions or functions from each study, then emit that study’s own image or table.
 
-Use the editor’s import completion to insert the stable module name; IDs containing punctuation use an encoded `element_...` name. Labels are readable aliases only when unambiguous. See [Model Parameters](/docs/concepts/model-parameters) and [Model Modularization](https://duc.ducflair.com/docs/concepts/model-modularization).
+Use the editor’s import completion to insert the stable module name; IDs containing punctuation use an encoded `element_...` name. Labels are readable aliases only when unambiguous. See [Model Parameters](/docs/concepts/model-parameters) and Model Modularization.
 
 ```python
 # In a study; replace the module name with the source model's stable name.

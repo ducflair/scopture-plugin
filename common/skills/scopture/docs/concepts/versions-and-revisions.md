@@ -22,4 +22,4 @@ A source-file revision and a drawing-history entry serve different review tasks.
 
 Keep the revised source associated with the same review narrative, then create a checkpoint when the project reaches a meaningful state. Existing issues and decisions can then be evaluated against the changed artifact without treating its context as disposable.
 
-The version graph, checkpoints, deltas, restoration rules, external-file records, and active revision mechanics are Duc format concerns. See [Version Control](https://duc.ducflair.com/docs/concepts/version-control) and [External Files & Revisions](https://duc.ducflair.com/docs/concepts/external-files) for those details.
+The version graph, checkpoints, deltas, restoration rules, external-file records, and active revision mechanics are Duc format concerns. See Version Control and External Files & Revisions for those details.

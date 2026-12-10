@@ -6,7 +6,7 @@
 
 Scopture presents the charter, issues, and decisions beside the drawing they describe. The charter states what the review should evaluate, issues capture what needs attention in the work, and decisions preserve the resolved project direction.
 
-The Duc format defines these records and their relationships. For their fields, statuses, anchor structures, and format-level traceability model, see [Charter & Issues](https://duc.ducflair.com/docs/concepts/charter-and-issues) in the Duc documentation.
+The Duc format defines these records and their relationships. For their fields, statuses, anchor structures, and format-level traceability model, see Charter & Issues in the Duc documentation.
 
 ## Start with the Charter [#start-with-the-charter]
 

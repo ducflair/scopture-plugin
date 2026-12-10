@@ -2,13 +2,13 @@
 name: duc
 description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 # DUC Core Canvas Library Skill
 
 The `ducpy` Python library provides a fast, developer-friendly interface to read, write, search, and manipulate `.duc` project-state files. Under the hood, a current `.duc` file is a **gzip-compressed SQLite database**.
 
-This skill deliberately stays compact. Concepts and worked examples are bundled inside the relative `./docs/` and `./docs-ducpy/` folders of this skill; the hosted API and SQL schema references are linked below.
+This skill deliberately stays compact. This compact Claude bundle includes DUC concept guides and worked examples. Use the installed `ducpy` version for API and schema details; this skill does not fetch those instructions from a remote site.
 
 ---
 
@@ -17,8 +17,8 @@ This skill deliberately stays compact. Concepts and worked examples are bundled 
 Agents must adhere strictly to this priority order:
 
 1. **Runtime introspection of the installed `ducpy` package**
-2. **Hosted [`ducpy` API reference](https://ducflair.github.io/duc/reference/python/)** (indexed in `./docs-ducpy/llms.txt`)
-3. **Hosted [SQLite schema reference](https://ducflair.github.io/duc/reference/sql/)** (indexed in `./docs-sql/llms.txt`)
+2. **Bundled `ducpy` worked examples** (`./docs-ducpy/examples.md`)
+3. **The current `.duc` container's SQLite schema**, inspected read-only
 4. **Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)
 5. **Existing worked examples** (`./docs-ducpy/examples.md`)
 
@@ -46,19 +46,7 @@ Agents must adhere strictly to this priority order:
   - **Assembly Root**: A top-level Model Element that imports components using `from duc_model.<element_id> import ...`, combines them into an assembly, and calls `emit_output(..., kind="parametric")` once.
   Refer to [Model Modularization](./docs/concepts/model-modularization.md) for dependency graphs, patterns, and `duc_model` import conventions.
 * **Section Views via `viewerState` (Non-Destructive Clipping)**: Never perform boolean subtraction cuts on 3D CAD models (e.g. subtracting a cutting block in code) just to generate a section view or cutaway. Instead, configure the view state: set `viewer_state.clipping` (or `with_viewer_state(...)` with active X, Y, or Z clipping planes) on the Model Element. The 3D viewer renders the dynamic cross-section cut while keeping the underlying CAD model geometry complete, intact, and ready for fabrication or export. Refer to [Model Element](./docs/concepts/elements/model-element.md).
-* **Styling Elements (Default Fill & Stroke)**: When generating 2D CAD elements, always explicitly define styles with a default fill (background) or stroke; do not assume they are applied automatically. Refer to [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements) for constructing ordered `backgrounds` and `strokes` arrays using `duc.create_simple_styles`.
+* **Styling Elements (Default Fill & Stroke)**: When generating 2D CAD elements, always explicitly define styles with a default fill (background) or stroke; do not assume they are applied automatically. Refer to Styling Elements for constructing ordered `backgrounds` and `strokes` arrays using `duc.create_simple_styles`.
 * **No Duplicated API Reference**: Do not add volatile builder examples, serialization snippets, or schema catalogs to this skill. Improve the corresponding Duc documentation instead so `llms.txt` remains the maintained source.
 
 ---
-
-## Additional Adapter References
-
-For Scopture execution, consult [Python Sandbox](../scopture/docs/automation/python-sandbox.md). `emit_output`, drawing snapshot/patch helpers and `duc_model` imports belong to that host runtime, not standalone `ducpy`.
-
-The general DUC and `ducpy` routes above remain the primary sources. Use these versioned adapter references when a task targets another DUC interface:
-
-- **SQL schema**: `https://ducflair.github.io/duc/reference/sql/`
-- **Rust (`duc`)**: `https://ducflair.github.io/duc/reference/rust/duc/`
-- **TypeScript / JavaScript (`ducjs`)**: `https://ducflair.github.io/duc/reference/typescript/`
-- **PDF (`ducpdf`)**: `https://ducflair.github.io/duc/reference/pdf/`
-- **SVG (`ducsvg`)**: `https://ducflair.github.io/duc/reference/svg`

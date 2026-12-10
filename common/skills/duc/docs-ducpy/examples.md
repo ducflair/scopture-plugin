@@ -411,7 +411,7 @@ if __name__ == "__main__":
 
 ## SQL Builder
 
-Direct SQLite access via [`DucSQL`](https://ducflair.github.io/duc/reference/python/autoapi/ducpy/builders/sql_builder/index.html.md#ducpy.builders.sql_builder.DucSQL).
+Direct SQLite access via `DucSQL`.
 Use this when you need raw queries, bulk inserts, schema introspection, or
 anything beyond what the high-level builders expose.
 
