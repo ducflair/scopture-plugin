@@ -24,6 +24,12 @@ The package connects to the Scopture Model Context Protocol endpoint:
 - **Transport Type:** Streamable HTTP
 - **URL:** `https://api.scopture.com/mcp`
 
+## Authentication and data flow
+
+The MCP connection uses Scopture OAuth. Users sign in to Scopture and authorize access; the archive contains no API key, password, executable MCP server, or package installer. Claude sends each selected MCP tool request and the project data needed for that request to Scopture's hosted service. Depending on the requested tool, this can read or change drawings, run Python or SQL jobs, and manage issues or charters, subject to the signed-in user's Scopture permissions. See the [privacy policy](https://site.scopture.com/p/privacy) and [terms](https://site.scopture.com/p/terms).
+
+The `scopture-cli` skill describes local `.duc` workflows using the separately installed Scopture desktop CLI. This plugin does not install that CLI.
+
 ## License
 
 Distributed under the [MIT License](LICENSE).

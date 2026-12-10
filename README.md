@@ -12,7 +12,7 @@ For Grok Bot Directory or Cursor Directory, submit this public repository URL:
 https://github.com/ducflair/scopture-plugin
 ```
 
-For Claude Directory, use this repository with plugin path `common` and tracked branch `release`. GitHub Actions publishes the Claude ZIP contents there after each versioned release. That package links to the hosted ducpy API and SQL schema references to fit Claude's 500 KiB limit. To retry branch publication, run the **Validate and release agent skills** workflow manually from `main`; it uses the latest GitHub Release's Claude ZIP.
+For Claude Directory, use this repository with plugin path `common` and tracked branch `release`. GitHub Actions publishes the Claude ZIP contents there after each versioned release and attaches `claude-scopture-plugin-<version>.zip` to the matching GitHub Release for direct upload in Claude. To retry branch publication, run the **Validate and release agent skills** workflow manually from `main`; it uses the latest GitHub Release's Claude ZIP.
 
 ## Install
 
