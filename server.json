@@ -7,7 +7,7 @@
     "url": "https://github.com/ducflair/scopture-plugin",
     "source": "github"
   },
-  "version": "1.2.0",
+  "version": "0.0.0",
   "remotes": [
     {
       "type": "streamable-http",

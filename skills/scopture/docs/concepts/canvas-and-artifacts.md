@@ -49,3 +49,30 @@ In a Scopture Document Element, import the bundled `mermaid` function and pass i
 ```
 
 Omit `css:` to use the Scopture theme. To override it, pass inline Pele CSS variables such as `css: "--pele-surface: #e5eeff; --pele-border: #2457a6;"`. If the diagram is invalid, the document compiler reports the Mermaid diagnostic. The import is provided by Scopture’s document compiler.
+
+## Compose Documents from Other Documents [#compose-documents-from-other-documents]
+
+A Document Element can import or include any other document in the same drawing, so long reports, specifications, and manuals can be split into reusable chapters, shared preambles, and style modules. Use Typst’s own `#import` and `#include` with a path under `/scopture-docs/`:
+
+```typst
+// Shared styles and helpers from a document labeled "House Style"
+#import "/scopture-docs/house_style.typ": callout, report-template
+#show: report-template
+
+= Structural Report
+
+#include "/scopture-docs/chapter_1.typ"
+#include "/scopture-docs/appendix.typ"
+
+#callout[Loads per EN 1991-1-1.]
+```
+
+A document answers to three names:
+
+* its element ID, which never changes: `/scopture-docs/<element-id>.typ`;
+* its label, lowercased with other characters turned into underscores, so “Chapter 1” becomes `chapter_1.typ`;
+* a custom name set in the element’s `customData.typstModuleName`.
+
+A label or custom name that two documents share is not an alias for either; use the element ID instead. Inside an imported document, a sibling document can be named directly, as in `#import "chapter_1.typ": intro`. Attachments keep working in imported documents: a chapter that shows `scopture-files/<file-id>/figure.png` finds the same file when it is included elsewhere.
+
+When an imported document changes, every document that imports it, directly or through other documents, recompiles the next time it is on screen. A document that imports itself, directly or through others, reports Typst’s cyclic import error.

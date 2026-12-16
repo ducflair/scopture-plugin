@@ -8,23 +8,23 @@ The same environment serves an engineer writing Python in a Model Element and an
 
 <Cards>
   <Card title="Architecture" href="/docs/guides/engineering-toolkit/architecture">
-    BIM authoring and queries, massing, plans and sections, daylight, energy, comfort, and acoustics.
+    BIM authoring, queries, and IDS checks, massing, plans and sections, daylight, energy, comfort, and acoustics.
   </Card>
 
   <Card title="Civil engineering" href="/docs/guides/engineering-toolkit/civil-engineering">
-    Survey and terrain, earthworks, structures, geotechnics, water networks, drainage, and flooding.
+    Survey and terrain, earthworks, steel and concrete structures, ground models, water networks, drainage, and flooding.
   </Card>
 
   <Card title="Mechanical engineering" href="/docs/guides/engineering-toolkit/mechanical-engineering">
-    Parametric parts and assemblies, drawings from 3D, FEA, mechanisms, thermal and fluid systems.
+    Parametric parts, standard hardware, drawings from 3D, FEA, mechanisms and robots, thermal and fluid systems.
   </Card>
 
   <Card title="Electrical engineering" href="/docs/guides/engineering-toolkit/electrical-engineering">
-    Circuits as code, schematics, PCBs and fabrication outputs, power systems, RF, and batteries.
+    Circuits as code, SPICE simulation, schematics, PCBs and fabrication outputs, power systems, RF, and batteries.
   </Card>
 
   <Card title="Aerospace engineering" href="/docs/guides/engineering-toolkit/aerospace-engineering">
-    Airframe geometry, mass properties, aerodynamics, structures, propulsion, controls, and mission analysis.
+    Airframe geometry, mass properties, airfoils and aerodynamics, structures, propulsion, controls, and orbits.
   </Card>
 </Cards>
 
@@ -106,7 +106,7 @@ The sandbox has no network access and runs no arbitrary programs, so `pip instal
 
 * **Write the method.** NumPy, SciPy, SymPy, and Numba cover a large part of engineering computation. A panel method, a standard atmosphere, a code-check formula, or an orbit propagator is a few dozen lines. Put it in a logic-only Model Element and every other model in the drawing can import it.
 * **Attach data instead of fetching it.** Weather files, survey exports, catalogues, and measured data become external files that jobs read by ID.
-* **Run the bundled executables.** Radiance, EnergyPlus, and FFmpeg ship with the environment and can be called from Python. The cloud worker also provides `kicad-cli`.
+* **Run the bundled executables.** Radiance, EnergyPlus, and FFmpeg ship with the environment and can be called from Python. `kicad-cli` and ngspice come with the cloud worker, and with KiCad 9 or later when it is installed on the desktop.
 * **Size jobs to the worker.** Cloud jobs allow 870 seconds. Desktop jobs run on the local machine. Split a long study into parameterised cases, or attach expensive intermediate results to the drawing through `update_drawing` so lighter Model Elements can read them.
 * **Check platform-specific packages.** A few native packages are unavailable on some platforms, such as Windows on Arm. Confirm a package on the worker that will run the job before building on it.
 
