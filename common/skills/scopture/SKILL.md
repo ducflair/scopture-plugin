@@ -2,7 +2,7 @@
 name: scopture
 description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.4.2"
+  version: "1.4.3"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -42,6 +42,7 @@ Use the [output contract](./docs/automation/python-sandbox.md#output-contract) a
 * **Typst documents**: Put editable Typst source in a Doc Element's `text`. Submit it with `update_drawing(patch)` in `run_python_code`; the sandbox compiles the source and saves the PDF with the element.
 * **Document attachments**: Include small new files as `ducpy` external-file records keyed by file ID in the same patch's `external_files` map. Set the active revision's `source_name` and reference `/scopture-files/<fileId>/<sanitized-source-name>` in Typst. Keep ASCII letters, digits, `.`, `_`, and `-` and replace other filename characters with `_` after trimming. Reuse existing drawing attachments by ID. For an agent-local file, read it before invoking the sandbox and pass its bytes in the script, since the sandbox cannot read the agent's local path.
 * **Modular Model Elements**: For complex assemblies, compose designs from modular Model Elements using `from duc_model.<element_id> import ...` as documented in the **`duc`** skill.
+* **Modular documents**: Split long reports, specifications and manuals into Doc Elements (chapters, shared styles, helper functions) and compose them with Typst's own `#import "/scopture-docs/<name>.typ": ...` and `#include "/scopture-docs/<name>.typ"`. `<name>` is the document's element ID (stable), a slug of its label ("Chapter 1" becomes `chapter_1`; a label two documents share is no alias), or `customData.typstModuleName`. Inside an imported document a sibling is `"<name>.typ"`, and its attachments keep their `scopture-files/...` paths. A patch may import documents it does not change; validation mounts the drawing's documents too. Importers recompile when an imported document changes, and a cycle reports Typst's cyclic import error. See [Compose Documents from Other Documents](./docs/concepts/canvas-and-artifacts.md#compose-documents-from-other-documents).
 * **Non-Destructive Section Views**: For cross-sections or cutaways, configure `viewerState.clipping` on the Model Element or pass `--view-config` to `scopture render`. Never perform destructive boolean cuts on CAD geometry. See **`duc`** skill for design standards.
 
 Confirm platform-dependent libraries in the target worker and verify results with the Visual QA loop.

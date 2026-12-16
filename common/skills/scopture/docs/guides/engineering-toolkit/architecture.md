@@ -23,14 +23,17 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 
 ### BIM [#bim]
 
-| Goal                                                          | Libraries                                                                 | Notes                                                             |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Read and filter IFC by class, property, and spatial structure | `ifcopenshell`, `ifcopenshell.util.element`, `ifcopenshell.util.selector` | IFC2X3, IFC4, and IFC4X3                                          |
-| Author or modify IFC                                          | `ifcopenshell.api`, `ifcopenshell.util.shape_builder`                     | Spatial structure, products, geometry, property and quantity sets |
-| Areas, volumes, and footprints from IFC geometry              | `ifcopenshell.geom`, `ifcopenshell.util.shape`                            | Geometry is returned in metres regardless of project units        |
-| Clash and clearance checks                                    | `ifcopenshell.geom`, `trimesh`, `manifold3d`                              | Mesh intersections and distances between products                 |
-| Classifications and property sets                             | `ifcopenshell.api.classification`, `ifcopenshell.api.pset`                | Enrich exported models with project data                          |
-| Other XML exchange formats                                    | `lxml`                                                                    | gbXML and similar schemas                                         |
+| Goal                                                          | Libraries                                                                 | Notes                                                                                     |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Read and filter IFC by class, property, and spatial structure | `ifcopenshell`, `ifcopenshell.util.element`, `ifcopenshell.util.selector` | IFC2X3, IFC4, and IFC4X3                                                                  |
+| Author or modify IFC                                          | `ifcopenshell.api`, `ifcopenshell.util.shape_builder`                     | Spatial structure, products, geometry, property and quantity sets                         |
+| Areas, volumes, and footprints from IFC geometry              | `ifcopenshell.geom`, `ifcopenshell.util.shape`                            | Geometry is returned in metres regardless of project units                                |
+| Check models against IDS requirements                         | `ifctester`                                                               | Attached `.ids` files or requirements written in Python; HTML, JSON, ODS, and BCF reports |
+| Clash and clearance checks                                    | `ifcclash`, `ifcopenshell.geom`, `trimesh`                                | Hard and clearance clashes between models or element groups                               |
+| Compare model revisions                                       | `ifcdiff`                                                                 | Added, deleted, and changed elements between two IFC files                                |
+| Repair and transform models                                   | `ifcpatch`                                                                | Recipes to extract, merge, offset, reproject, convert units, and optimise                 |
+| Classifications and property sets                             | `ifcopenshell.api.classification`, `ifcopenshell.api.pset`                | Enrich exported models with project data                                                  |
+| Other XML exchange formats                                    | `lxml`                                                                    | gbXML and similar schemas                                                                 |
 
 ### Form, plans, and site [#form-plans-and-site]
 
@@ -71,6 +74,7 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 * **Options as parameters.** A massing module with grid, storey count, and floor-to-floor height can drive the massing model, an area table, and a sun or shadow study together.
 * **Add what the export lacks.** When an IFC arrives without spaces, quantities, or classifications, add them in Python and emit a derived IFC. The original file stays untouched as the source.
 * **Studies per room, not per model.** Build daylight sensor grids or thermal zones from each `IfcSpace` footprint and report results by GlobalId, so findings land in the room schedule.
+* **Requirements as IDS.** Keep the project’s information requirements in an IDS file attached to the drawing and validate every model revision against it. Failures keyed by GlobalId become issues on the elements concerned.
 * **Rules as code.** Express minimum room areas, glazing ratios, or travel distances as functions in a shared module and run them against every option. They are review aids that make it obvious where to look.
 * **Plans from either direction.** Overlay CAD plans on the IFC, or produce plan linework from model geometry, and use Model mode clipping for sections without cutting the model.
 
@@ -174,6 +178,43 @@ emit_output(rows, kind="table", filename="space-schedule.json")
 ```
 
 Run against the model from the previous example, every row reports matching areas. Swap `IfcSpace` for `IfcDoor`, `IfcWindow`, or any other class and read the property sets you need; emit an XLSX workbook instead when the schedule feeds a cost plan.
+
+### Check a model against information requirements [#check-a-model-against-information-requirements]
+
+Requirements written with `ifctester` follow the buildingSMART IDS standard, so the same checks can be exchanged as an `.ids` file. Attach one and load it with `ids.open(resolve_external_file(file_id))` instead of defining it in code.
+
+```python
+import ifcopenshell
+from ifctester import ids
+
+requirements = ids.Ids(title="Room data requirements")
+for name, facet in (
+    ("Spaces are named", ids.Attribute(name="Name", cardinality="required")),
+    ("Spaces carry a net floor area", ids.Property(
+        propertySet="Qto_SpaceBaseQuantities", baseName="NetFloorArea", cardinality="required")),
+    ("Spaces state whether they are external", ids.Property(
+        propertySet="Pset_SpaceCommon", baseName="IsExternal", cardinality="required")),
+):
+    specification = ids.Specification(name=name, ifcVersion=["IFC4"])
+    specification.applicability.append(ids.Entity(name="IFCSPACE"))
+    specification.requirements.append(facet)
+    requirements.specifications.append(specification)
+
+model = ifcopenshell.open(resolve_external_file("building-ifc"))
+requirements.validate(model)
+
+rows = []
+for specification in requirements.specifications:
+    passed, failed = specification.passed_entities, specification.failed_entities
+    assert len(passed) + len(failed) == len(model.by_type("IfcSpace"))
+    rows.append({
+        "Requirement": specification.name, "Passed": len(passed), "Failed": len(failed),
+        "Failing GlobalIds": ", ".join(sorted(entity.GlobalId for entity in failed)),
+    })
+emit_output(rows, kind="table", filename="ids-check.json")
+```
+
+Run against the model authored above, the first two requirements pass and the third fails for every space, listing the GlobalIds to fix. Use `ifctester.reporter.Html` or `reporter.Bcf` for a report that other BIM tools can open.
 
 ### Sun path for a site [#sun-path-for-a-site]
 

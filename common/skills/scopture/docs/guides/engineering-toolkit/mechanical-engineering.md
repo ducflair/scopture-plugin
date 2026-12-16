@@ -2,7 +2,7 @@
 
 
 
-Mechanical work in Scopture usually starts from exact geometry and branches into everything that depends on it: drawings, fits, mass, stress, motion, heat, and manufacturing. Python Model Elements let one design source drive all of those views, so a change to a dimension reaches the 3D model, the drawing, and the analysis together.
+Mechanical work in Scopture usually starts from exact geometry and branches into everything that depends on it: drawings, fits, mass, stress, motion, heat, and manufacturing. The same applies to machines, robots, and marine equipment. Python Model Elements let one design source drive all of those views, so a change to a dimension reaches the 3D model, the drawing, and the analysis together.
 
 Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/engineering-toolkit/aerospace-engineering) guide for lofted surfaces and mass properties, the [electrical](/docs/guides/engineering-toolkit/electrical-engineering) guide for enclosures and boards, or the [civil](/docs/guides/engineering-toolkit/civil-engineering) guide when a part meets a structure.
 
@@ -25,6 +25,7 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 | Goal                                                                             | Libraries                                                                                     | Notes                                                         |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Solids from sketches, extrusions, revolves, lofts, sweeps, fillets, and chamfers | `build123d`                                                                                   | Builder and algebra styles both work; mix them freely         |
+| Standard parts: screws, nuts, washers, bearings, gears, threads, pipes           | `bd_warehouse`                                                                                | ISO and ASME catalogues with clearance and tap-hole data      |
 | Assemblies with named parts and joints                                           | `build123d` (`Compound(children=...)`, rigid, revolute, linear, cylindrical, and ball joints) | Part labels appear in the Model mode hierarchy                |
 | Freeform and curve-network surfaces                                              | `ocp_gordon`, OCP                                                                             | For skins and blends that lofts cannot describe               |
 | Low-level B-Rep work: healing, exact distances, topology queries                 | OCP (`cadquery-ocp`)                                                                          | build123d objects expose their OCP shapes through `.wrapped`  |
@@ -49,23 +50,25 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 
 ### Motion, vibration, and control [#motion-vibration-and-control]
 
-| Goal                                                         | Libraries                             | Notes                                                    |
-| ------------------------------------------------------------ | ------------------------------------- | -------------------------------------------------------- |
-| Multibody dynamics with joints, contact, and flexible bodies | `exudyn`                              | Linkages, cams, mechanisms, deployable structures        |
-| Kinematics and equations of motion                           | `sympy`, `scipy.integrate`            | Derive symbolically, integrate numerically               |
-| Servo loops and drives                                       | `control`                             | Transfer functions, state space, Bode and step responses |
-| Vibration and measured signals                               | `scipy.signal`, `numpy.fft`, `pandas` | Spectra, filters, order tracking                         |
+| Goal                                                         | Libraries                             | Notes                                                                         |
+| ------------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
+| Multibody dynamics with joints, contact, and flexible bodies | `exudyn`                              | Linkages, cams, mechanisms, deployable structures                             |
+| Kinematics and equations of motion                           | `sympy`, `scipy.integrate`            | Derive symbolically, integrate numerically                                    |
+| Robot arms: kinematics, Jacobians, trajectories, dynamics    | `roboticstoolbox-python`              | Built-in models such as the Puma 560 and Panda, or your own DH and ETS chains |
+| Servo loops and drives                                       | `control`                             | Transfer functions, state space, Bode and step responses                      |
+| Vibration and measured signals                               | `scipy.signal`, `numpy.fft`, `pandas` | Spectra, filters, order tracking                                              |
 
 ### Thermal and fluid systems [#thermal-and-fluid-systems]
 
-| Goal                                            | Libraries            | Notes                                                  |
-| ----------------------------------------------- | -------------------- | ------------------------------------------------------ |
-| Pipe and duct networks, fittings, valves, pumps | `fluids`             | Friction factors, loss coefficients, compressible flow |
-| Heat exchangers and convection                  | `ht`                 | Effectiveness–NTU, correlations, insulation            |
-| Fluid, refrigerant, and humid-air properties    | `CoolProp`, `thermo` | Real-fluid states for cycles and sizing                |
-| Conduction and transport in parts               | `FiPy`, `scikit-fem` | Transient heating, cooling, diffusion                  |
-| Flow fields                                     | `phiflow`, `pylbm`   | Incompressible flow and lattice Boltzmann studies      |
-| Combustion and reacting mixtures                | `cantera`            | Equilibrium, kinetics, reactors                        |
+| Goal                                            | Libraries            | Notes                                                                   |
+| ----------------------------------------------- | -------------------- | ----------------------------------------------------------------------- |
+| Pipe and duct networks, fittings, valves, pumps | `fluids`             | Friction factors, loss coefficients, compressible flow                  |
+| Heat exchangers and convection                  | `ht`                 | Effectiveness–NTU, correlations, insulation                             |
+| Fluid, refrigerant, and humid-air properties    | `CoolProp`, `thermo` | Real-fluid states for cycles and sizing                                 |
+| Conduction and transport in parts               | `FiPy`, `scikit-fem` | Transient heating, cooling, diffusion                                   |
+| Flow fields                                     | `phiflow`, `pylbm`   | Incompressible flow and lattice Boltzmann studies                       |
+| Floating and submerged bodies in waves          | `capytaine`          | Added mass, radiation damping, and wave excitation by boundary elements |
+| Combustion and reacting mixtures                | `cantera`            | Equilibrium, kinetics, reactors                                         |
 
 ### Durability, variability, and optimisation [#durability-variability-and-optimisation]
 
@@ -90,6 +93,7 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 * **A part family from one module.** Keep dimensions, materials, and the function that builds the geometry in a logic-only Model Element. Every view imports it, so the Parameters panel drives the whole family.
 * **Drawings that follow the model.** Project or section the same solid into DXF views. When a hole moves, the drawing moves with it, and hidden-line layers stay consistent.
 * **Prove the solver, then point it at the part.** Run the analysis pipeline on a case with a known answer, assert agreement, then swap in the module’s geometry and real loads. The [FEA example](#fea-proved-on-a-reference-case) does exactly this.
+* **Hardware from catalogues.** Pull screws, bearings, and gears from `bd_warehouse` sized by the same parameters as the part, so hole diameters, fits, and the BOM follow the hardware.
 * **Fit and motion in one assembly.** Name parts and joints, step a joint through its range, and record minimum clearances with exact shape distances. Use Model mode clipping to inspect sections without cutting the geometry.
 * **Explore a design space.** A drawing-level job can sweep the module’s parameters, evaluate each case, and emit a trade-off plot or table. Writing chosen values back is a normal drawing update to the parameter element’s source.
 * **Treat variability as data.** Sample tolerances, loads, or material properties, run the model per sample, and publish percentiles rather than one nominal value.
@@ -97,7 +101,7 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 
 ## Worked examples [#worked-examples]
 
-The four Model Elements below form one dependency graph: a shared module and three rendering roots. Each runs as written in the Python sandbox. The module is labelled `bracket` here; use the editor’s import completion to insert its stable module name in your drawing.
+The five Model Elements below form one dependency graph: a shared module and four rendering roots. Each runs as written in the Python sandbox. The module is labelled `bracket` here; use the editor’s import completion to insert its stable module name in your drawing.
 
 ### Shared bracket module [#shared-bracket-module]
 
@@ -146,6 +150,33 @@ bracket = build_bracket()
 assert isclose(bracket.volume, expected_volume_mm3(), rel_tol=1e-6), bracket.volume
 emit_output(bracket, kind="parametric")
 ```
+
+### Assembly with standard fasteners [#assembly-with-standard-fasteners]
+
+ISO 4762 socket-head screws from `bd_warehouse` go into the bracket’s holes. The job checks the holes against the screw’s normal clearance fit and confirms that no screw interferes with the bracket.
+
+```python
+from build123d import Compound, Pos, Rot
+from bd_warehouse.fastener import SocketHeadCapScrew
+from duc_model.bracket import (base_length_mm, build_bracket, flange_height_mm, hole_diameter_mm,
+                               hole_pitch_mm, thickness_mm)
+
+screw = SocketHeadCapScrew(size="M6-1", length=16, fastener_type="iso4762", simple=True)
+assert hole_diameter_mm >= screw.clearance_hole_diameters["Normal"], "Holes are tighter than the normal clearance fit"
+
+bracket = build_bracket()
+rows = (-hole_pitch_mm / 2, hole_pitch_mm / 2)
+# Heads seat on the inside faces; shanks run through the base and the flange.
+screws = [Pos(base_length_mm * 0.6, y, thickness_mm) * screw for y in rows]
+screws += [Pos(thickness_mm, y, flange_height_mm * 0.6) * Rot(0, 90, 0) * screw for y in rows]
+for index, placed in enumerate(screws, 1):
+    assert (bracket & placed).volume < 1e-3, f"Screw {index} interferes with the bracket"
+    placed.label = f"M6x16 ISO 4762 ({index})"
+
+emit_output(Compound(label="Bracket assembly", children=[bracket, *screws]), kind="parametric")
+```
+
+Each screw appears as a named part in the Model mode hierarchy. Swap in `HexNut`, `PlainWasher`, or a bearing from `bd_warehouse.bearing`, and list the parts in a table for the BOM.
 
 ### Orthographic views as DXF [#orthographic-views-as-dxf]
 

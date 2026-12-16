@@ -33,13 +33,14 @@ Use this guide as a map, for aircraft, rotorcraft, launchers, and spacecraft ali
 
 ### Aerodynamics and atmosphere [#aerodynamics-and-atmosphere]
 
-| Goal                                            | Libraries                                                                           | Notes                                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Standard atmosphere                             | `fluids` (`ATMOSPHERE_1976`)                                                        | Temperature, pressure, density, and viscosity by altitude          |
-| Preliminary aerostructural wing design          | [`openaerostruct`](https://mdolab-openaerostruct.readthedocs-hosted.com/en/latest/) | Vortex-lattice aerodynamics coupled with a beam model in OpenMDAO  |
-| Lifting-line, vortex-lattice, and panel methods | `numpy`, `scipy`                                                                    | Short to write as a shared module when a custom method fits better |
-| 2D and 3D flow exploration                      | `phiflow`, `pylbm`                                                                  | Incompressible and lattice Boltzmann studies                       |
-| Compressible relations and nozzles              | `fluids`, `cantera`                                                                 | Isentropic and shock relations, equilibrium expansion              |
+| Goal                                            | Libraries                                                                           | Notes                                                                                                                       |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Standard atmosphere                             | `fluids` (`ATMOSPHERE_1976`)                                                        | Temperature, pressure, density, and viscosity by altitude                                                                   |
+| Preliminary aerostructural wing design          | [`openaerostruct`](https://mdolab-openaerostruct.readthedocs-hosted.com/en/latest/) | Vortex-lattice aerodynamics coupled with a beam model in OpenMDAO                                                           |
+| Airfoil polars and conceptual aircraft design   | `aerosandbox`, `neuralfoil`                                                         | NeuralFoil polars in milliseconds; vortex-lattice, lifting-line, and build-up aerodynamics; design optimisation with CasADi |
+| Lifting-line, vortex-lattice, and panel methods | `numpy`, `scipy`                                                                    | Short to write as a shared module when a custom method fits better                                                          |
+| 2D and 3D flow exploration                      | `phiflow`, `pylbm`                                                                  | Incompressible and lattice Boltzmann studies                                                                                |
+| Compressible relations and nozzles              | `fluids`, `cantera`                                                                 | Isentropic and shock relations, equilibrium expansion                                                                       |
 
 ### Structures and loads [#structures-and-loads]
 
@@ -64,12 +65,13 @@ Use this guide as a map, for aircraft, rotorcraft, launchers, and spacecraft ali
 
 ### Flight dynamics, controls, and missions [#flight-dynamics-controls-and-missions]
 
-| Goal                                                  | Libraries          | Notes                                                     |
-| ----------------------------------------------------- | ------------------ | --------------------------------------------------------- |
-| Linear models, stability modes, and controller design | `control`, `scipy` | State space, eigenvalues, root locus, LQR                 |
-| Trajectories and 6-DOF simulation                     | `scipy.integrate`  | Write the equations of motion and integrate them          |
-| Orbits and attitude                                   | `numpy`, `scipy`   | Two-body and perturbed propagation, quaternion kinematics |
-| Mechanisms: landing gear, deployables, separation     | `exudyn`           | Multibody dynamics with joints and contact                |
+| Goal                                                  | Libraries          | Notes                                                                                         |
+| ----------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| Linear models, stability modes, and controller design | `control`, `scipy` | State space, eigenvalues, root locus, LQR                                                     |
+| Trajectories and 6-DOF simulation                     | `scipy.integrate`  | Write the equations of motion and integrate them                                              |
+| Satellite orbits from TLEs                            | `sgp4`, `skyfield` | SGP4 propagation, ground tracks, passes, and Sun and Moon geometry from an attached ephemeris |
+| Custom orbit and attitude dynamics                    | `numpy`, `scipy`   | Perturbed propagation, manoeuvres, quaternion kinematics                                      |
+| Mechanisms: landing gear, deployables, separation     | `exudyn`           | Multibody dynamics with joints and contact                                                    |
 
 ### Trades, optimisation, and uncertainty [#trades-optimisation-and-uncertainty]
 
@@ -87,6 +89,7 @@ Use this guide as a map, for aircraft, rotorcraft, launchers, and spacecraft ali
 * **Size from constraints.** A constraint diagram turns requirements into a feasible design space and a design point. The design point then becomes the input to geometry and performance models.
 * **Prove the method, then run the trade.** Check a vortex-lattice or OpenAeroStruct model against an analytic case, such as the lift slope of an elliptical wing, before comparing configurations or flight conditions.
 * **Trades as sweeps.** Expose the assumption under study as a parameter, sweep it in a drawing-level job, and plot the result with the governing constraint marked.
+* **Airfoils by the hundred.** NeuralFoil returns a polar in milliseconds, so sweep thickness, camber, Reynolds number, or the whole airfoil family inside a trade study instead of choosing one section up front.
 * **Missions as code.** Breguet range, energy budgets, and orbit propagation are short scripts. Check them against an invariant such as Kepler’s period or the energy integral, then publish the timeline as a table or plot.
 
 ## Worked examples [#worked-examples]
@@ -249,6 +252,55 @@ emit_output(buffer.getvalue(), kind="image", mime_type="image/png", filename="co
 ```
 
 These boundaries assume the same weight and thrust at every condition. Add thrust lapse with altitude, the weight fraction at each condition, and further constraints such as take-off distance and service ceiling as the design matures.
+
+### Satellite ground track from a TLE [#satellite-ground-track-from-a-tle]
+
+SGP4 propagates a two-line element set through Skyfield, and the propagated speed is checked against the vis-viva equation for the TLE’s semi-major axis. Jobs cannot download catalogues or ephemerides, so paste the TLE or attach it as a file.
+
+```python
+import io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from skyfield.api import EarthSatellite, load, wgs84
+
+# Paste a TLE or read an attached file; jobs cannot download catalogues.
+line1 = "1 25544U 98067A   19343.69339541  .00001764  00000-0  38792-4 0  9991"
+line2 = "2 25544  51.6439 211.2001 0007417  17.6667  85.6398 15.50103472202482"
+
+timescale = load.timescale(builtin=True)
+satellite = EarthSatellite(line1, line2, "ISS (ZARYA)", timescale)
+period_min = 2 * np.pi / satellite.model.no_kozai
+times = timescale.utc(2019, 12, 9, 12, np.arange(0, 3 * period_min, 0.5))
+state = satellite.at(times)
+
+# Vis-viva check: the propagated speed matches the two-body speed for the TLE's semi-major axis.
+mu_km3_s2 = 398600.8  # WGS72, the model SGP4 uses
+a_km = satellite.model.a * 6378.135
+r_km = np.linalg.norm(state.position.km, axis=0)
+v_km_s = np.linalg.norm(state.velocity.km_per_s, axis=0)
+assert np.allclose(v_km_s, np.sqrt(mu_km3_s2 * (2 / r_km - 1 / a_km)), rtol=5e-3)
+
+ground = wgs84.subpoint_of(state)
+height_km = wgs84.height_of(state).km
+print(f"Period {period_min:.1f} min, altitude {height_km.min():.0f}–{height_km.max():.0f} km")
+
+longitude = ground.longitude.degrees
+breaks = np.where(np.abs(np.diff(longitude)) > 180)[0] + 1
+fig, ax = plt.subplots(figsize=(8, 4))
+for lon, lat in zip(np.split(longitude, breaks), np.split(ground.latitude.degrees, breaks)):
+    ax.plot(lon, lat, color="tab:blue")
+ax.set(xlim=(-180, 180), ylim=(-90, 90), xlabel="Longitude (°)", ylabel="Latitude (°)",
+       title=f"{satellite.name}: three orbits from 2019-12-09 12:00 UTC")
+ax.grid(alpha=0.3)
+buffer = io.BytesIO()
+fig.savefig(buffer, format="png", dpi=150, bbox_inches="tight")
+plt.close(fig)
+emit_output(buffer.getvalue(), kind="image", mime_type="image/png", filename="ground-track.png")
+```
+
+For Sun, Moon, and planet positions, such as eclipse seasons or solar array pointing, attach a JPL ephemeris like `de421.bsp` and load it with `skyfield.api.load_file(resolve_external_file(file_id))`.
 
 ## Specialist tools in the same review [#specialist-tools-in-the-same-review]
 

@@ -45,34 +45,38 @@ Use this guide as a map. Pair it with the [architecture](/docs/guides/engineerin
 
 ### Structures [#structures]
 
-| Goal                                                     | Libraries                                    | Notes                                                                              |
-| -------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Frames, trusses, plates, and slabs                       | `PyNiteFEA` (`from Pynite import FEModel3D`) | Load combinations, P–Delta, tension- and compression-only members, spring supports |
-| Section properties, including composite sections         | `sectionproperties`                          | Torsion, warping, plastic moduli, section stresses                                 |
-| Moving loads and influence lines                         | `PyNiteFEA`, `numpy`                         | Step a load along a member and envelope the results                                |
-| Modes, linear buckling, and custom FEM                   | `scikit-fem`, `scipy`                        | Generalised eigenproblems and bespoke element formulations                         |
-| Dynamic response: footfall, wind, seismic time histories | `scipy`, `control`                           | Modal superposition and direct integration                                         |
-| Code checks with engineer-approved allowables            | `numpy`, `pint`                              | Write the clauses as functions in a shared module                                  |
+| Goal                                                     | Libraries                                    | Notes                                                                                                    |
+| -------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Frames, trusses, plates, and slabs                       | `PyNiteFEA` (`from Pynite import FEModel3D`) | Load combinations, P–Delta, tension- and compression-only members, spring supports                       |
+| Reinforced and prestressed concrete sections             | `concreteproperties`                         | Ultimate bending, moment–curvature, interaction diagrams, cracked stresses; AS 3600 and NZS 3101 helpers |
+| Section properties, including composite sections         | `sectionproperties`                          | Torsion, warping, plastic moduli, section stresses                                                       |
+| Moving loads and influence lines                         | `PyNiteFEA`, `numpy`                         | Step a load along a member and envelope the results                                                      |
+| Modes, linear buckling, and custom FEM                   | `scikit-fem`, `scipy`                        | Generalised eigenproblems and bespoke element formulations                                               |
+| Nonlinear and seismic response                           | `PyNiteFEA`, `scipy`, `felupe`               | P–Delta and tension-only frames; time histories by direct integration of assembled matrices              |
+| Dynamic response: footfall, wind, seismic time histories | `scipy`, `control`                           | Modal superposition and direct integration                                                               |
+| Code checks with engineer-approved allowables            | `numpy`, `pint`                              | Write the clauses as functions in a shared module                                                        |
 
 ### Geotechnics and groundwater [#geotechnics-and-groundwater]
 
-| Goal                                                | Libraries                    | Notes                                                            |
-| --------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| Bearing, settlement, consolidation, slope stability | `numpy`, `scipy`             | Closed-form and limit-equilibrium methods are short to implement |
-| Soil–structure interaction                          | `PyNiteFEA` springs, `scipy` | Winkler foundations and pile springs                             |
-| Seepage and Darcy flow                              | `scikit-fem`, `FiPy`         | Steady and transient groundwater fields                          |
-| Groundwater head time series                        | `pastas`                     | Calibrate responses to rainfall, evaporation, and pumping        |
-| Ground-source heat                                  | `pygfunction`                | Borehole field g-functions                                       |
+| Goal                                                             | Libraries                    | Notes                                                                      |
+| ---------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------- |
+| Bearing, settlement, consolidation, slope stability              | `numpy`, `scipy`             | Closed-form and limit-equilibrium methods are short to implement           |
+| Soil–structure interaction                                       | `PyNiteFEA` springs, `scipy` | Winkler foundations and pile springs                                       |
+| Seepage and Darcy flow                                           | `scikit-fem`, `FiPy`         | Steady and transient groundwater fields                                    |
+| Ground models from boreholes: variograms, kriging, random fields | `gstools`, `pykrige`         | Rockhead, groundwater, and contamination surfaces with estimation variance |
+| Groundwater head time series                                     | `pastas`                     | Calibrate responses to rainfall, evaporation, and pumping                  |
+| Ground-source heat                                               | `pygfunction`                | Borehole field g-functions                                                 |
 
 ### Water, drainage, and flooding [#water-drainage-and-flooding]
 
-| Goal                                                         | Libraries                | Notes                                                           |
-| ------------------------------------------------------------ | ------------------------ | --------------------------------------------------------------- |
-| Pressurised networks: pressure, flow, water age, criticality | `wntr`                   | Runs EPANET; reads `.inp` files directly                        |
-| Storm and sewer hydraulics                                   | `pyswmm`, `swmm-toolkit` | Run SWMM models and read node and link results                  |
-| Overland flow on terrain                                     | `landlab`                | Shallow-water routing on gridded terrain                        |
-| Pipes, culverts, and open-channel elements                   | `fluids`                 | Friction, fittings, and losses                                  |
-| Network topology                                             | `networkx`               | Connectivity, isolation valves, upstream and downstream tracing |
+| Goal                                                         | Libraries                | Notes                                                                            |
+| ------------------------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------- |
+| Pressurised networks: pressure, flow, water age, criticality | `wntr`                   | Runs EPANET; reads `.inp` files directly                                         |
+| Storm and sewer hydraulics                                   | `pyswmm`, `swmm-toolkit` | Run SWMM models and read node and link results                                   |
+| Overland flow on terrain                                     | `landlab`                | Shallow-water routing on gridded terrain                                         |
+| Pipes, culverts, and open-channel elements                   | `fluids`                 | Friction, fittings, and losses                                                   |
+| Wave loads on coastal and offshore structures                | `capytaine`              | Added mass, radiation damping, and wave excitation for fixed and floating bodies |
+| Network topology                                             | `networkx`               | Connectivity, isolation valves, upstream and downstream tracing                  |
 
 ### Risk, optimisation, and monitoring [#risk-optimisation-and-monitoring]
 
@@ -90,6 +94,7 @@ Use this guide as a map. Pair it with the [architecture](/docs/guides/engineerin
 * **Derive plan, profile, and model from one alignment.** An alignment module that returns stations, offsets, and levels can feed a DXF plan, a DXF profile, a corridor solid, and an IFC alignment, so they cannot disagree.
 * **Run the engineer’s own network file.** Attach the EPANET or SWMM model, load it with `wntr.network.WaterNetworkModel(resolve_external_file(id))` or `pyswmm`, and run scenarios such as demand growth, fire flow, pipe failure, or a design storm. Put the results on a site plan with GeoPandas.
 * **Expose scenarios as parameters.** A return period, demand factor, or load combination as a top-level value lets a reviewer switch scenarios from the Parameters panel.
+* **Ground models with their uncertainty.** Krige borehole levels into a surface and keep the estimation variance beside it, so a reviewer sees where the ground model is well constrained and where another borehole would help.
 * **Compare monitoring with prediction.** Plot measured settlement or flow against the design prediction and raise an issue where it exceeds a trigger level.
 
 ## Worked examples [#worked-examples]
@@ -143,6 +148,55 @@ emit_output([
 ```
 
 From here, the same model grows into frames, multiple load combinations, and spring supports. Plot moment and shear diagrams with `member.moment_array` and Matplotlib for a diagram output.
+
+### Reinforced concrete beam against the stress block [#reinforced-concrete-beam-against-the-stress-block]
+
+`concreteproperties` finds the ultimate moment by strain compatibility. For a singly reinforced section whose bars yield, it must agree with the Whitney rectangular stress block, so the job checks one against the other.
+
+```python
+from math import isclose, pi
+from concreteproperties.concrete_section import ConcreteSection
+from concreteproperties.material import Concrete, SteelBar
+from concreteproperties.pre import add_bar_rectangular_array
+from concreteproperties.stress_strain_profile import ConcreteLinear, RectangularStressBlock, SteelElasticPlastic
+from sectionproperties.pre.library import rectangular_section
+
+# Singly reinforced beam. Units: mm, N, MPa.
+width, depth, cover = 300.0, 500.0, 40.0
+bar_diameter, bar_count = 20.0, 3
+fc, fy, alpha, gamma = 32.0, 500.0, 0.85, 0.80
+
+concrete = Concrete(
+    name=f"{fc:g} MPa concrete", density=2.4e-6,
+    stress_strain_profile=ConcreteLinear(elastic_modulus=30_100),
+    ultimate_stress_strain_profile=RectangularStressBlock(
+        compressive_strength=fc, alpha=alpha, gamma=gamma, ultimate_strain=0.003),
+    flexural_tensile_strength=3.4, colour="lightgrey",
+)
+steel = SteelBar(name=f"{fy:g} MPa bar", density=7.85e-6, colour="grey",
+                 stress_strain_profile=SteelElasticPlastic(yield_strength=fy, elastic_modulus=200_000, fracture_strain=0.05))
+
+bar_area = pi * bar_diameter**2 / 4
+edge = cover + bar_diameter / 2
+section = add_bar_rectangular_array(
+    geometry=rectangular_section(d=depth, b=width, material=concrete), area=bar_area, material=steel,
+    n_x=bar_count, x_s=(width - 2 * edge) / (bar_count - 1), n_y=1, y_s=0, anchor=(edge, edge))
+capacity_knm = ConcreteSection(section).ultimate_bending_capacity().m_x / 1e6
+
+# Whitney stress block, assuming the bars yield: Mu = As·fy·(d − a/2), a = As·fy / (α·f'c·b).
+steel_area = bar_count * bar_area
+block_depth = steel_area * fy / (alpha * fc * width)
+hand_knm = steel_area * fy * (depth - edge - block_depth / 2) / 1e6
+assert block_depth / gamma < 0.375 * (depth - edge), "Bars may not yield; use the strain-compatibility result"
+assert isclose(capacity_knm, hand_knm, rel_tol=0.01), (capacity_knm, hand_knm)
+
+emit_output([
+    {"Method": "Strain compatibility (concreteproperties)", "Mu (kN·m)": round(capacity_knm, 1)},
+    {"Method": "Whitney stress block (hand)", "Mu (kN·m)": round(hand_knm, 1)},
+], kind="table")
+```
+
+Both methods give 198.5 kN·m. Swap the materials for a design code’s, such as `AS3600().create_concrete_material(...)`, or call `moment_interaction_diagram()` and `moment_curvature_analysis()` on the same section.
 
 ### Cut and fill between two surfaces [#cut-and-fill-between-two-surfaces]
 
