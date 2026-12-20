@@ -7,8 +7,6 @@ description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be re
 
 The `ducpy` Python library provides a fast, developer-friendly interface to read, write, search, and manipulate `.duc` project-state files. Under the hood, a current `.duc` file is a **gzip-compressed SQLite database**.
 
-This skill deliberately stays compact. Detailed API signatures, concepts, schema tables, and worked examples are bundled directly inside the relative `./docs/`, `./docs-ducpy/`, and `./docs-sql/` folders of this skill.
-
 ---
 
 ### Source-of-Truth Hierarchy
@@ -16,15 +14,15 @@ This skill deliberately stays compact. Detailed API signatures, concepts, schema
 Agents must adhere strictly to this priority order:
 
 1. **Runtime introspection of the installed `ducpy` package**
-2. **Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)
-3. **Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)
-4. **Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)
-5. **Existing worked examples** (`./docs-ducpy/examples.md`)
+2. [`ducpy` API reference](./docs-ducpy/llms.txt)
+3. [SQLite schema reference](./docs-sql/schema.md)
+4. [DUC concept guides](./docs/index.md)
+5. [Worked examples](./docs-ducpy/examples.md)
 
 > [!IMPORTANT]
 > **Runtime Introspection & Verification Rule**
 > Runtime introspection remains #1 because the installed package version might differ.
-> **Rule**: *Never invent a `ducpy` method, parameter, return type, schema column, or builder stage. Retrieve the version-matched reference from the local docs or runtime introspection before generating implementation code.*
+> **Rule**: *Never invent a `ducpy` method, parameter, return type, schema column, or builder stage. Verify details against the installed package or its version-matched reference before writing code.*
 
 > [!TIP]
 > **Runtime Environment for Testing & Introspection**

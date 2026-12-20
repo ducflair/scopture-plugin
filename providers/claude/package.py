@@ -8,84 +8,48 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from posixpath import normpath
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from fetch_docs import DUCPY_BASE_URL, SKILL_DOC_SOURCES, SQL_REF_URL
 from package_common import copy_directory, merge_json_objects, package_root_contents_zip
 
-EXTERNAL_DUC_DOC_LINK = re.compile(
-    r"\[([^\]]+)\]\(https?://(?:duc\.ducflair\.com/docs(?:/[^)]*)?|ducflair\.github\.io/duc/reference(?:/[^)]*)?)\)"
-)
-EXTERNAL_DUC_DOC_URL = re.compile(
-    r"https?://(?:duc\.ducflair\.com/docs(?:/[^\s)\"'>]*)?|ducflair\.github\.io/duc/reference(?:/[^\s)\"'>]*)?)"
-)
-REMOVED_AUTOAPI_LINK = re.compile(r"\[([^\]]+)\]\(autoapi/[^)]+\)")
+LOCAL_DOC_LINK = re.compile(r"(?<=\]\()(?:\./|\.\./[a-z-]+/)docs(?:-ducpy|-sql)?/[^#\s)]+")
+DOC_FOLDERS = ("scopture/docs", "duc/docs", "duc/docs-ducpy", "duc/docs-sql")
+REFERENCE_URLS = {
+    "duc/docs-ducpy/llms.txt": f"{DUCPY_BASE_URL}llms.txt",
+    "duc/docs-ducpy/examples.md": f"{DUCPY_BASE_URL}examples.html",
+    "duc/docs-sql/schema.md": SQL_REF_URL,
+}
 
 
-def remove_external_duc_doc_links(package_root: Path) -> None:
-    """Keep DUC implementation guidance inside the uploaded plugin archive."""
-    for path in package_root.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
-            continue
-        content = path.read_text(encoding="utf-8")
-        content = REMOVED_AUTOAPI_LINK.sub(r"\1", content)
-        content = EXTERNAL_DUC_DOC_LINK.sub(r"\1", content)
-        content = EXTERNAL_DUC_DOC_URL.sub("", content)
-        path.write_text(content, encoding="utf-8")
+def hosted_doc_url(relative_path: str) -> str:
+    if relative_path in REFERENCE_URLS:
+        return REFERENCE_URLS[relative_path]
+    skill, folder, page = relative_path.split("/", 2)
+    if folder != "docs":
+        raise ValueError(f"No hosted documentation URL for {relative_path}")
+    base_url = SKILL_DOC_SOURCES[skill]
+    if page == "llms.txt":
+        return f"{base_url}/llms.txt"
+    if page == "index.md":
+        return f"{base_url}/docs"
+    return f"{base_url}/docs/{page.removesuffix('.md')}"
 
 
-def make_duc_references_self_contained(package_root: Path) -> None:
-    duc_skill = package_root / "skills" / "duc"
-    reference = duc_skill / "docs-ducpy"
-    shutil.rmtree(reference / "autoapi")
-    for name in ("index.md", "llms.txt", "downloads.md"):
-        (reference / name).unlink(missing_ok=True)
-    shutil.rmtree(duc_skill / "docs-sql", ignore_errors=True)
-
-    skill = duc_skill / "SKILL.md"
-    content = skill.read_text(encoding="utf-8")
-    old_reference = "**Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)"
-    old_sql_reference = "**Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)"
-    old_summary = (
-        "Detailed API signatures, concepts, schema tables, and worked examples are bundled directly "
-        "inside the relative `./docs/`, `./docs-ducpy/`, and `./docs-sql/` folders of this skill."
-    )
-    old_hierarchy = """1. **Runtime introspection of the installed `ducpy` package**
-2. **Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)
-3. **Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)
-4. **Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)
-5. **Existing worked examples** (`./docs-ducpy/examples.md`)"""
-    if not all(marker in content for marker in (old_reference, old_sql_reference, old_summary, old_hierarchy)):
-        raise ValueError("The DUC skill's bundled reference entries have changed.")
-    content = (
-        content.replace(
-            old_reference,
-            "**Bundled `ducpy` worked examples** (`./docs-ducpy/examples.md`)",
+def link_to_hosted_docs(skills_dir: Path) -> None:
+    """Keep workflow instructions in the skills and link to the full reference docs."""
+    for skill in skills_dir.glob("*/SKILL.md"):
+        content = LOCAL_DOC_LINK.sub(
+            lambda link: hosted_doc_url(normpath(f"{skill.parent.name}/{link[0]}")),
+            skill.read_text(encoding="utf-8"),
         )
-        .replace(
-            old_sql_reference,
-            "**The current `.duc` container's SQLite schema**, inspected read-only",
-        )
-        .replace(
-            old_summary,
-            "This compact Claude bundle includes DUC concept guides and worked examples. Use the installed "
-            "`ducpy` version for API and schema details; this skill does not fetch those instructions from a remote site.",
-        )
-        .replace(
-            old_hierarchy,
-            """1. **Runtime introspection of the installed `ducpy` package**
-2. **Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)
-3. **Bundled worked examples** (`./docs-ducpy/examples.md`)""",
-        )
-    )
-
-    adapter_heading = "\n## Additional Adapter References\n"
-    before_adapters, found, _ = content.partition(adapter_heading)
-    if not found:
-        raise ValueError("The DUC skill's adapter reference section has changed.")
-    content = before_adapters.rstrip() + "\n"
-    skill.write_text(content, encoding="utf-8")
-    remove_external_duc_doc_links(package_root)
+        skill.write_text(content, encoding="utf-8")
+    for folder in DOC_FOLDERS:
+        path = skills_dir / folder
+        if path.exists():
+            shutil.rmtree(path)
 
 
 def main() -> int:
@@ -105,7 +69,7 @@ def main() -> int:
     portable_manifest = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
     portable_manifest.pop("$schema", None)
     portable_manifest.pop("extensions", None)
-    # Claude listing icons must be relative paths bundled in the plugin; the Claude overlay owns that field.
+    # Claude Directory uses the bundled PNG and an icon uploaded on the listing.
     portable_manifest.pop("icon", None)
     manifest_overlay = plugin_source / "manifest-overlay.json"
     manifest = merge_json_objects(
@@ -133,6 +97,7 @@ def main() -> int:
             (package_root / overlay.name).unlink()
         claude_metadata = package_root / ".claude-plugin"
         claude_metadata.mkdir(exist_ok=True)
+        shutil.copy2(REPO_ROOT / "assets" / "scopture-plugin-icon.png", claude_metadata / "icon.png")
         (claude_metadata / "plugin.json").write_text(
             json.dumps(manifest, indent=2) + "\n",
             encoding="utf-8",
@@ -145,7 +110,7 @@ def main() -> int:
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
         copy_directory(skills_source, package_root / "skills")
-        make_duc_references_self_contained(package_root)
+        link_to_hosted_docs(package_root / "skills")
         package_root_contents_zip(package_root, output_zip)
 
     print(f"Created {output_zip}")

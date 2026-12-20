@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -390,43 +391,21 @@ def validate_claude_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
         elif not val.startswith("https://"):
             errors.append(f"'{url_field}' must start with https:// (got '{val}')")
 
-    icon_ref = manifest.get("icon")
-    icon_file = None
-    if icon_ref is not None:
-        if not isinstance(icon_ref, str) or not icon_ref.strip():
-            errors.append("Claude plugin 'icon' must be a non-empty relative path when provided")
-            icon_ref = None
-    if icon_ref:
-        icon_path = Path(icon_ref)
-        plugin_root = plugin_dir.resolve()
-        resolved_icon = (plugin_root / icon_path).resolve()
-        if (
-            icon_path.is_absolute()
-            or ".." in icon_path.parts
-            or not resolved_icon.is_relative_to(plugin_root)
-        ):
-            errors.append(f"Claude plugin 'icon' must be a relative path inside the plugin (got '{icon_ref}')")
-        elif not resolved_icon.is_file():
-            errors.append(f"Claude plugin icon file does not exist: '{icon_ref}'")
-        else:
-            icon_file = resolved_icon
-
-    if icon_file:
+    icon_file = plugin_dir / ".claude-plugin" / "icon.png"
+    if not icon_file.is_file():
+        errors.append("Claude plugin missing .claude-plugin/icon.png.")
+    else:
         icon_size = icon_file.stat().st_size
         if icon_size > 2 * 1024 * 1024:
             errors.append(f"Plugin icon exceeds 2 MB limit ({icon_size:,} bytes)")
-        try:
-            with icon_file.open("rb") as f:
-                header = f.read(24)
-                if header.startswith(b"\x89PNG\r\n\x1a\n"):
-                    import struct
-                    w, h = struct.unpack(">II", header[16:24])
-                    if w != h:
-                        errors.append(f"Plugin icon must be square (got {w}x{h} px)")
-                    elif w < 512 or w > 2048:
-                        errors.append(f"Plugin icon must be 512-2048 px on each side (got {w}x{h} px)")
-        except Exception as e:
-            notes.append(f"Could not verify PNG dimensions: {e}")
+        with icon_file.open("rb") as icon:
+            header = icon.read(24)
+        if len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"):
+            errors.append("Claude plugin icon must be a PNG.")
+        else:
+            width, height = struct.unpack(">II", header[16:24])
+            if width != height or not 512 <= width <= 2048:
+                errors.append(f"Claude plugin icon must be square and 512–2048 px (got {width}×{height}).")
 
     # 6. Bundled Skills directory (ensure skills/ is discovered by Claude portal)
     skills_dir = plugin_dir / "skills"

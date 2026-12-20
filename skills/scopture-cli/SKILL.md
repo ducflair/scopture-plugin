@@ -78,9 +78,9 @@ cat mutate.py | scopture run-python model.duc -
 
 > [!TIP]
 > **Cross-Skill References**
-> - **Canvas Patch & Styling Rules**: For patch semantics (`ADD`/`UPDATE`/`DELETE`), injected sandbox helpers, scientific libraries, and visual design standards, consult the **`scopture`** skill (and its bundled `./docs/` folder).
+> - **Canvas Patch & Styling Rules**: For patch semantics (`ADD`/`UPDATE`/`DELETE`), injected sandbox helpers, scientific libraries, and visual design standards, consult the **`scopture`** skill.
 > - **Engineering workflows**: Choose libraries and review steps from the [Engineering Toolkit](../scopture/docs/guides/engineering-toolkit.md).
-> - **Programmatic Modeling & `.duc` Architecture**: For `ducpy` fluent builders, relational tables, and SQLite schema guidance, consult the **`duc`** skill (and its bundled `./docs/` and `./docs-ducpy` folders).
+> - **Programmatic Modeling & `.duc` Architecture**: For `ducpy` fluent builders, relational tables, and SQLite schema guidance, consult the **`duc`** skill.
 
 ## Diff, render, export
 

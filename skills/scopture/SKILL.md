@@ -13,7 +13,7 @@ This skill focuses strictly on **live canvas synchronization**, using the **Scop
 
 > [!IMPORTANT]
 > **Code Writing API Reference**
-> To handle the .duc file or related syntax, refer to the **duc skill** (and its bundled `./docs/` folder).
+> For .duc files and syntax, use the **duc skill**.
 
 ---
 
@@ -22,7 +22,7 @@ This skill focuses strictly on **live canvas synchronization**, using the **Scop
 Scopture provides a full Python runtime environment that operates against the **drawing as a whole**. It is **not bound or scoped to any individual element**.
 
 * **Whole-Drawing Operations**: The runtime is not limited to an isolated element or an embedded script container. Code executes with holistic visibility over the entire drawing, able to inspect elements, compute canvas-wide layouts, coordinate alignments, manage layers and groups, and orchestrate complex multi-element assemblies (e.g., schematics, floor plans, structural grids, or multi-view mechanical drawings).
-* **Engineering workflows**: Read the relevant [Engineering Toolkit guide](./docs/guides/engineering-toolkit.md) before choosing libraries or planning a study. Resolve its `/docs/` links to Markdown in the bundled `./docs/` folder. Use the [sandbox capability table](./docs/automation/python-sandbox.md#capability-mapping) to check availability and the [embedded helpers](./docs/automation/python-sandbox.md#embedded-methods-and-values) to implement the job.
+* **Engineering workflows**: Confirm library availability in the target worker and check the live tool description for the job contract. References include the [Engineering Toolkit](./docs/guides/engineering-toolkit.md), the [sandbox capability table](./docs/automation/python-sandbox.md#capability-mapping), and the [embedded helper reference](./docs/automation/python-sandbox.md#embedded-methods-and-values).
 * **Unified Batch Generation**: A single Python execution can generate, reposition, or update dozens of elements, create layers, instantiate blocks, and update global states in one unified patch.
 * **Execution Surfaces**: This drawing-level runtime environment can be invoked via the Scopture MCP server (`run_python_code`) against an active live canvas, or headlessly via the CLI (`scopture run-python`) against local or remote `.duc` drawings. Both surfaces are read-only by default and only modify drawing state if `update_drawing(patch)` is explicitly called; use them directly to test code against the drawing instead of setting up a local Python environment.
 
@@ -149,7 +149,7 @@ Use the `scopture mcp` server to obtain active drawing context, inspect compact 
 - **Submitting serialized builder output fails**: Current `serialize_duc()` returns an output path, not bytes. Prefer dictionary/object input through the sandbox's drawing-update helper.
 - **Canvas appears unchanged**: Confirm the script explicitly submitted a drawing update, then poll the original job with `check_python_run_job` until the update is finalized.
 - **Duplicate mutations**: Never rerun a pending non-idempotent Python or SQLite job. Poll its original `jobId`.
-- **Attribute errors or invalid schemas**: Retrieve the current `llms.txt` route and verify the installed builder stage, method, parameter, and return type.
+- **Attribute errors or invalid schemas**: Inspect the installed builder stage and method signature to verify parameters and return types. See the [Scopture docs index](./docs/llms.txt) for technical reference.
 - **Screenshot pending**: Retry the identical screenshot arguments after `retryAfterMs`. Capture IDs are separate from Python jobs; `check_python_run_job` cannot poll them. A terminal error without a retry hint needs investigation, not a new crop or source edit.
 - **Element Overlaps & Clipping**: Execute the Visual QA verification loop (`get_drawing_screenshot`) and adjust bounding box offsets or coordinates accordingly.
 - **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements).
