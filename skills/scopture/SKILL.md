@@ -32,7 +32,7 @@ Scopture provides a full Python runtime environment that operates against the **
 
 Use the [output contract](./docs/automation/python-sandbox.md#output-contract) and the live `run_python_code` description for supported output kinds and helper calls.
 
-* **Native DUC elements**: Use for anything the user may select, restyle, or dimension: schematics, wiring diagrams, P&IDs, tables, annotations, and text. Compute with the engineering stack, then emit elements.
+* **Editable 2D canvas geometry**. Use native DUC elements when the user needs to select or edit individual 2D objects, such as a schematic wire or a label. Build them with `ducpy` and submit them through `update_drawing({"elements": elements})`. A Model Element is itself selectable in DUC. Keep CAD bodies in a parametric Model Element for 3D inspection and measurement or 2D with DXF. Use a Doc Element for an editable Typst document.
 * **Raster images (PNG/JPEG)**: Use for computed, read-only visuals such as matplotlib plots, simulation contours, heatmaps, and renders. PNG for plots and diagrams, JPEG for photographic content.
 * **SVG**: Use when vector fidelity matters but element-by-element editing does not, such as charts or vector artwork. If it needs to stay editable, rebuild it as native elements. Check the `ducsvg` adapter reference for conversion options.
 * **CAD interchange**: Use the [DWG conversion workflow](./docs/automation/python-sandbox.md#dwg-conversion) when you need to inspect DWG geometry as DXF.

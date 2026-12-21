@@ -86,15 +86,15 @@ cat mutate.py | scopture run-python model.duc -
 
 ```bash
 scopture diff baseline.duc modified.duc       # + added, - removed, ~ modified
-scopture render model.duc -o preview.png
-scopture render model.duc -o element.png --element <element-id> --width 1920 --height 1080
-scopture render model.duc --element <model-id> --view-config ./view.json -o section.png   # section cut via clipping planes (without modifying model)
+scopture render model.duc -o <output-path>
+scopture render model.duc -o <output-path> --element <element-id> --width 1920 --height 1080
+scopture render model.duc --element <model-id> --view-config ./view.json -o <output-path>   # section cut via clipping planes (without modifying model)
 scopture export model.duc --format step -o ./part.step   # also: --format dxf
 scopture files list model.duc
 scopture files extract model.duc <file-id> -o ./extracted_part.step
 ```
 
-After rendering, open the image and look at it before describing the result to the user.
+Choose a PNG output path for each render. Open the resulting image and inspect it before describing the result to the user.
 
 ## Remote drawings
 
