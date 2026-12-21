@@ -2,7 +2,7 @@
 name: scopture
 description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.4.4"
+  version: "1.4.5"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -33,7 +33,7 @@ Scopture provides a full Python runtime environment that operates against the **
 
 Use the [output contract](https://site.scopture.com/docs/automation/python-sandbox#output-contract) and the live `run_python_code` description for supported output kinds and helper calls.
 
-* **Native DUC elements**: Use for anything the user may select, restyle, or dimension: schematics, wiring diagrams, P&IDs, tables, annotations, and text. Compute with the engineering stack, then emit elements.
+* **Editable 2D canvas geometry**. Use native DUC elements when the user needs to select or edit individual 2D objects, such as a schematic wire or a label. Build them with `ducpy` and submit them through `update_drawing({"elements": elements})`. A Model Element is itself selectable in DUC. Keep CAD bodies in a parametric Model Element for 3D inspection and measurement or 2D with DXF. Use a Doc Element for an editable Typst document.
 * **Raster images (PNG/JPEG)**: Use for computed, read-only visuals such as matplotlib plots, simulation contours, heatmaps, and renders. PNG for plots and diagrams, JPEG for photographic content.
 * **SVG**: Use when vector fidelity matters but element-by-element editing does not, such as charts or vector artwork. If it needs to stay editable, rebuild it as native elements. Check the `ducsvg` adapter reference for conversion options.
 * **CAD interchange**: Use the [DWG conversion workflow](https://site.scopture.com/docs/automation/python-sandbox#dwg-conversion) when you need to inspect DWG geometry as DXF.

@@ -2,7 +2,7 @@
 name: scopture-cli
 description: "Inspect, query, test, mutate, diff, render, and export Scopture/DUC (`.duc`) drawings from the terminal with the `scopture` CLI. Use whenever the user has a local `.duc` file or remote drawing and wants to see what's in it, find or filter elements, run read-only or mutative SQL, test Python code or mutate drawing state/elements via the Python sandbox, compare two versions, render a preview image, extract embedded STEP/IFC files, export to STEP/DXF, review a drawing's charter or issues, or open it in the desktop app, even if they never mention the CLI. For understanding Scopture canvas standards specifically use the `scopture` skill; for writing `ducpy` code or adjacent logic to the `.duc` use the `duc` skill."
 metadata:
-  version: "1.4.4"
+  version: "1.4.5"
 ---
 # Scopture CLI
 
@@ -87,15 +87,15 @@ cat mutate.py | scopture run-python model.duc -
 
 ```bash
 scopture diff baseline.duc modified.duc       # + added, - removed, ~ modified
-scopture render model.duc -o preview.png
-scopture render model.duc -o element.png --element <element-id> --width 1920 --height 1080
-scopture render model.duc --element <model-id> --view-config ./view.json -o section.png   # section cut via clipping planes (without modifying model)
+scopture render model.duc -o <output-path>
+scopture render model.duc -o <output-path> --element <element-id> --width 1920 --height 1080
+scopture render model.duc --element <model-id> --view-config ./view.json -o <output-path>   # section cut via clipping planes (without modifying model)
 scopture export model.duc --format step -o ./part.step   # also: --format dxf
 scopture files list model.duc
 scopture files extract model.duc <file-id> -o ./extracted_part.step
 ```
 
-After rendering, open the image and look at it before describing the result to the user.
+Choose a PNG output path for each render. Open the resulting image and inspect it before describing the result to the user.
 
 ## Remote drawings
 
