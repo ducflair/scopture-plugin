@@ -1,0 +1,49 @@
+# Documentation map
+
+- [Duc File Format](https://duc.ducflair.com/docs)
+- Get Started
+  - [Setup & Quick Start](https://duc.ducflair.com/docs/get_started/setup)
+  - [Design & Branding](https://duc.ducflair.com/docs/get_started/figma)
+- ** Definition **
+- Concepts
+  - [Architecture](https://duc.ducflair.com/docs/concepts/architecture)
+  - [Why DUC Exists](https://duc.ducflair.com/docs/concepts/why-duc-exists)
+  - [Charter & Issues](https://duc.ducflair.com/docs/concepts/charter-and-issues)
+  - [Version Control](https://duc.ducflair.com/docs/concepts/version-control)
+  - [Chunked Binary Streaming](https://duc.ducflair.com/docs/concepts/streaming)
+  - [External Files & Revisions](https://duc.ducflair.com/docs/concepts/external-files)
+  - [Model Element Modularization](https://duc.ducflair.com/docs/concepts/model-modularization)
+  - Elements
+    - [Overview](https://duc.ducflair.com/docs/concepts/elements/overview)
+    - [Linear Elements](https://duc.ducflair.com/docs/concepts/elements/linear-element)
+    - [Model Elements](https://duc.ducflair.com/docs/concepts/elements/model-element)
+    - [Document Elements](https://duc.ducflair.com/docs/concepts/elements/document-element)
+    - [Plot Elements](https://duc.ducflair.com/docs/concepts/elements/plot-element)
+    - [Blocks](https://duc.ducflair.com/docs/concepts/elements/blocks)
+  - [AI Compatibility](https://duc.ducflair.com/docs/concepts/ai-compatibility)
+- Guidelines
+  - [Coordinate Placement and Avoiding Overlaps](https://duc.ducflair.com/docs/guidelines/avoid-overlaps)
+  - [Deleting Elements](https://duc.ducflair.com/docs/guidelines/deleting-elements)
+  - [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements)
+  - [Using Fonts](https://duc.ducflair.com/docs/guidelines/using-fonts)
+- SQL
+  - [Overview](https://duc.ducflair.com/docs/sql/overview)
+- ** Adapters & Reference **
+- Rust
+  - [Rust (ducrs)](https://duc.ducflair.com/docs/rust/overview)
+- Python
+  - [Python (ducpy)](https://duc.ducflair.com/docs/python/overview)
+- Typescript
+  - [TypeScript (ducjs)](https://duc.ducflair.com/docs/typescript/overview)
+- PDF
+  - [PDF Adapter (ducpdf)](https://duc.ducflair.com/docs/pdf/overview)
+- SVG
+  - [SVG Adapter (ducsvg)](https://duc.ducflair.com/docs/svg/overview)
+- ** Resources **
+- Roadmap
+  - [Roadmap Overview](https://duc.ducflair.com/docs/roadmap/overview)
+  - [Year 0: Foundations & Architecture Design](https://duc.ducflair.com/docs/roadmap/y0)
+  - [Year 1: SQLite Schema, SDKs & Converters](https://duc.ducflair.com/docs/roadmap/y1)
+  - [Year 2: Production Release & AI Integration](https://duc.ducflair.com/docs/roadmap/y2)
+- [Updates](https://duc.ducflair.com/docs/updates)
+- [Open Source License](https://duc.ducflair.com/docs/license)

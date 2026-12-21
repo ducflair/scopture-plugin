@@ -15,7 +15,7 @@ This package equips AI assistants and engineering workflows with direct access t
 
 - **`scopture`**: Guidance for canvas operations, model exploration, issue tracking, and charter management.
 - **`scopture-cli`**: Terminal workflows, automated queries, batch mutations, and headless rendering commands.
-- **`duc`**: Comprehensive relational schema reference, Python builder patterns, and file format specifications.
+- **`duc`**: Python builder patterns and file format guidance, with links to the API and SQLite schema references.
 
 ## MCP Endpoint
 

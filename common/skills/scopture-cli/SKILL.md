@@ -2,7 +2,7 @@
 name: scopture-cli
 description: "Inspect, query, test, mutate, diff, render, and export Scopture/DUC (`.duc`) drawings from the terminal with the `scopture` CLI. Use whenever the user has a local `.duc` file or remote drawing and wants to see what's in it, find or filter elements, run read-only or mutative SQL, test Python code or mutate drawing state/elements via the Python sandbox, compare two versions, render a preview image, extract embedded STEP/IFC files, export to STEP/DXF, review a drawing's charter or issues, or open it in the desktop app, even if they never mention the CLI. For understanding Scopture canvas standards specifically use the `scopture` skill; for writing `ducpy` code or adjacent logic to the `.duc` use the `duc` skill."
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
 ---
 # Scopture CLI
 
@@ -61,7 +61,7 @@ Use `run-python` to test code in Scopture's managed environment.
 
 `run-python` is **read-only by default**. It only modifies the drawing if the script explicitly calls `update_drawing(patch)`. Use it to test logic, inspect elements, run calculations, or create/update drawing state (elements, 2D geometry, parametric 3D models, layers, blocks, or global state).
 
-This command runs scripts in Scopture's **drawing-level Python runtime environment**, starting its own worker from the managed local profile while the desktop app is closed. Local files work offline after setup. Remote drawing IDs still need a session and a connection. Add `--server` to `run-python` or `run-sql` to opt into cloud compute on a remote drawing. See [Python Sandbox](../scopture/docs/automation/python-sandbox.md) for embedded methods, engineering capabilities, output kinds and network/process restrictions:
+This command runs scripts in Scopture's **drawing-level Python runtime environment**, starting its own worker from the managed local profile while the desktop app is closed. Local files work offline after setup. Remote drawing IDs still need a session and a connection. Add `--server` to `run-python` or `run-sql` to opt into cloud compute on a remote drawing. See [Python Sandbox](https://site.scopture.com/docs/automation/python-sandbox) for embedded methods, engineering capabilities, output kinds and network/process restrictions:
 
 ```bash
 # Test code or inspect elements safely (read-only, does not alter the drawing)
@@ -79,9 +79,9 @@ cat mutate.py | scopture run-python model.duc -
 
 > [!TIP]
 > **Cross-Skill References**
-> - **Canvas Patch & Styling Rules**: For patch semantics (`ADD`/`UPDATE`/`DELETE`), injected sandbox helpers, scientific libraries, and visual design standards, consult the **`scopture`** skill (and its bundled `./docs/` folder).
-> - **Engineering workflows**: Choose libraries and review steps from the [Engineering Toolkit](../scopture/docs/guides/engineering-toolkit.md).
-> - **Programmatic Modeling & `.duc` Architecture**: For `ducpy` fluent builders, relational tables, and SQLite schema guidance, consult the **`duc`** skill (and its bundled `./docs/` and `./docs-ducpy` folders).
+> - **Canvas Patch & Styling Rules**: For patch semantics (`ADD`/`UPDATE`/`DELETE`), injected sandbox helpers, scientific libraries, and visual design standards, consult the **`scopture`** skill.
+> - **Engineering workflows**: Choose libraries and review steps from the [Engineering Toolkit](https://site.scopture.com/docs/guides/engineering-toolkit).
+> - **Programmatic Modeling & `.duc` Architecture**: For `ducpy` fluent builders, relational tables, and SQLite schema guidance, consult the **`duc`** skill.
 
 ## Diff, render, export
 

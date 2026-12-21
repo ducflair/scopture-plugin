@@ -1,5 +1,0 @@
-# Updates (/docs/updates)
-
-
-
-<RecentUpdatesSection />

@@ -2,7 +2,7 @@
 name: scopture
 description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -14,7 +14,7 @@ This skill focuses strictly on **live canvas synchronization**, using the **Scop
 
 > [!IMPORTANT]
 > **Code Writing API Reference**
-> To handle the .duc file or related syntax, refer to the **duc skill** (and its bundled `./docs/` folder).
+> For .duc files and syntax, use the **duc skill**.
 
 ---
 
@@ -23,7 +23,7 @@ This skill focuses strictly on **live canvas synchronization**, using the **Scop
 Scopture provides a full Python runtime environment that operates against the **drawing as a whole**. It is **not bound or scoped to any individual element**.
 
 * **Whole-Drawing Operations**: The runtime is not limited to an isolated element or an embedded script container. Code executes with holistic visibility over the entire drawing, able to inspect elements, compute canvas-wide layouts, coordinate alignments, manage layers and groups, and orchestrate complex multi-element assemblies (e.g., schematics, floor plans, structural grids, or multi-view mechanical drawings).
-* **Engineering workflows**: Read the relevant [Engineering Toolkit guide](./docs/guides/engineering-toolkit.md) before choosing libraries or planning a study. Resolve its `/docs/` links to Markdown in the bundled `./docs/` folder. Use the [sandbox capability table](./docs/automation/python-sandbox.md#capability-mapping) to check availability and the [embedded helpers](./docs/automation/python-sandbox.md#embedded-methods-and-values) to implement the job.
+* **Engineering workflows**: Confirm library availability in the target worker and check the live tool description for the job contract. References include the [Engineering Toolkit](https://site.scopture.com/docs/guides/engineering-toolkit), the [sandbox capability table](https://site.scopture.com/docs/automation/python-sandbox#capability-mapping), and the [embedded helper reference](https://site.scopture.com/docs/automation/python-sandbox#embedded-methods-and-values).
 * **Unified Batch Generation**: A single Python execution can generate, reposition, or update dozens of elements, create layers, instantiate blocks, and update global states in one unified patch.
 * **Execution Surfaces**: This drawing-level runtime environment can be invoked via the Scopture MCP server (`run_python_code`) against an active live canvas, or headlessly via the CLI (`scopture run-python`) against local or remote `.duc` drawings. Both surfaces are read-only by default and only modify drawing state if `update_drawing(patch)` is explicitly called; use them directly to test code against the drawing instead of setting up a local Python environment.
 
@@ -31,18 +31,18 @@ Scopture provides a full Python runtime environment that operates against the **
 
 ## Choosing a Model Output
 
-Use the [output contract](./docs/automation/python-sandbox.md#output-contract) and the live `run_python_code` description for supported output kinds and helper calls.
+Use the [output contract](https://site.scopture.com/docs/automation/python-sandbox#output-contract) and the live `run_python_code` description for supported output kinds and helper calls.
 
 * **Native DUC elements**: Use for anything the user may select, restyle, or dimension: schematics, wiring diagrams, P&IDs, tables, annotations, and text. Compute with the engineering stack, then emit elements.
 * **Raster images (PNG/JPEG)**: Use for computed, read-only visuals such as matplotlib plots, simulation contours, heatmaps, and renders. PNG for plots and diagrams, JPEG for photographic content.
 * **SVG**: Use when vector fidelity matters but element-by-element editing does not, such as charts or vector artwork. If it needs to stay editable, rebuild it as native elements. Check the `ducsvg` adapter reference for conversion options.
-* **CAD interchange**: Use the [DWG conversion workflow](./docs/automation/python-sandbox.md#dwg-conversion) when you need to inspect DWG geometry as DXF.
-* **KiCad boards**: Emit the workspace `.kicad_pcb` with `emit_output(board_path, kind="kicad")`. Use the 2D canvas SVG to review the board layout and Model mode to inspect 3D geometry. See the [electrical engineering guide](./docs/guides/engineering-toolkit/electrical-engineering.md).
+* **CAD interchange**: Use the [DWG conversion workflow](https://site.scopture.com/docs/automation/python-sandbox#dwg-conversion) when you need to inspect DWG geometry as DXF.
+* **KiCad boards**: Emit the workspace `.kicad_pcb` with `emit_output(board_path, kind="kicad")`. Use the 2D canvas SVG to review the board layout and Model mode to inspect 3D geometry. See the [electrical engineering guide](https://site.scopture.com/docs/guides/engineering-toolkit/electrical-engineering).
 * **Mermaid diagrams**: For a Python Model Element, use the sandbox built-in `get_svg_from_mermaid(source, *, css="")`. Emit the SVG once from the rendering root with `emit_output(get_svg_from_mermaid(source), kind="svg")`. Multiline source can include common indentation and surrounding blank lines, using `"""` syntax is favorable. The optional `css` accepts inline `--pele-*` declarations such as `--pele-surface: #e5eeff;` and defaults to the Scopture theme.
 * **Typst documents**: Put editable Typst source in a Doc Element's `text`. Submit it with `update_drawing(patch)` in `run_python_code`; the sandbox compiles the source and saves the PDF with the element.
 * **Document attachments**: Include small new files as `ducpy` external-file records keyed by file ID in the same patch's `external_files` map. Set the active revision's `source_name` and reference `/scopture-files/<fileId>/<sanitized-source-name>` in Typst. Keep ASCII letters, digits, `.`, `_`, and `-` and replace other filename characters with `_` after trimming. Reuse existing drawing attachments by ID. For an agent-local file, read it before invoking the sandbox and pass its bytes in the script, since the sandbox cannot read the agent's local path.
 * **Modular Model Elements**: For complex assemblies, compose designs from modular Model Elements using `from duc_model.<element_id> import ...` as documented in the **`duc`** skill.
-* **Modular documents**: Split long reports, specifications and manuals into Doc Elements (chapters, shared styles, helper functions) and compose them with Typst's own `#import "/scopture-docs/<name>.typ": ...` and `#include "/scopture-docs/<name>.typ"`. `<name>` is the document's element ID (stable), a slug of its label ("Chapter 1" becomes `chapter_1`; a label two documents share is no alias), or `customData.typstModuleName`. Inside an imported document a sibling is `"<name>.typ"`, and its attachments keep their `scopture-files/...` paths. A patch may import documents it does not change; validation mounts the drawing's documents too. Importers recompile when an imported document changes, and a cycle reports Typst's cyclic import error. See [Compose Documents from Other Documents](./docs/concepts/canvas-and-artifacts.md#compose-documents-from-other-documents).
+* **Modular documents**: Split long reports, specifications and manuals into Doc Elements (chapters, shared styles, helper functions) and compose them with Typst's own `#import "/scopture-docs/<name>.typ": ...` and `#include "/scopture-docs/<name>.typ"`. `<name>` is the document's element ID (stable), a slug of its label ("Chapter 1" becomes `chapter_1`; a label two documents share is no alias), or `customData.typstModuleName`. Inside an imported document a sibling is `"<name>.typ"`, and its attachments keep their `scopture-files/...` paths. A patch may import documents it does not change; validation mounts the drawing's documents too. Importers recompile when an imported document changes, and a cycle reports Typst's cyclic import error. See [Compose Documents from Other Documents](https://site.scopture.com/docs/concepts/canvas-and-artifacts#compose-documents-from-other-documents).
 * **Non-Destructive Section Views**: For cross-sections or cutaways, configure `viewerState.clipping` on the Model Element or pass `--view-config` to `scopture render`. Never perform destructive boolean cuts on CAD geometry. See **`duc`** skill for design standards.
 
 Confirm platform-dependent libraries in the target worker and verify results with the Visual QA loop.
@@ -119,7 +119,7 @@ Combine parameters with `&` when needed, for example `/w/<drawingId>?element=<el
 
 ## Visual QA and Verification Loop
 
-For presentations and custom PDF layouts, create one plot per slide or sheet. Position the content inside each plot at the intended page dimensions. Follow the [sheet plotting layout guide](./docs/guides/sheet-plotting-layouts.md) for standard engineering sheet compositions and consistent placement of primary views, details, legends, and title blocks. Plot-mode PDF export produces one page per plot, so verify the page sequence and bounds in the exported PDF.
+For presentations and custom PDF layouts, create one plot per slide or sheet. Position the content inside each plot at the intended page dimensions. Follow the [sheet plotting layout guide](https://site.scopture.com/docs/guides/sheet-plotting-layouts) for standard engineering sheet compositions and consistent placement of primary views, details, legends, and title blocks. Plot-mode PDF export produces one page per plot, so verify the page sequence and bounds in the exported PDF.
 
 Approach drawings with a critical eye. Do not declare success before the asynchronous update has been applied and the visible result has been inspected when a live client is available.
 
@@ -150,7 +150,7 @@ Use the `scopture mcp` server to obtain active drawing context, inspect compact 
 - **Submitting serialized builder output fails**: Current `serialize_duc()` returns an output path, not bytes. Prefer dictionary/object input through the sandbox's drawing-update helper.
 - **Canvas appears unchanged**: Confirm the script explicitly submitted a drawing update, then poll the original job with `check_python_run_job` until the update is finalized.
 - **Duplicate mutations**: Never rerun a pending non-idempotent Python or SQLite job. Poll its original `jobId`.
-- **Attribute errors or invalid schemas**: Retrieve the current `llms.txt` route and verify the installed builder stage, method, parameter, and return type.
+- **Attribute errors or invalid schemas**: Inspect the installed builder stage and method signature to verify parameters and return types. See the [Scopture docs index](./docs-index.md) for technical reference.
 - **Screenshot pending**: Retry the identical screenshot arguments after `retryAfterMs`. Capture IDs are separate from Python jobs; `check_python_run_job` cannot poll them. A terminal error without a retry hint needs investigation, not a new crop or source edit.
 - **Element Overlaps & Clipping**: Execute the Visual QA verification loop (`get_drawing_screenshot`) and adjust bounding box offsets or coordinates accordingly.
-- **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See Styling Elements.
+- **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements).

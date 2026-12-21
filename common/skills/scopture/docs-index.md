@@ -1,0 +1,29 @@
+# Documentation map
+
+- [Scopture Docs](https://site.scopture.com/docs)
+- Get Started
+  - [What Is Scopture?](https://site.scopture.com/docs/get-started/what-is-scopture)
+  - [Run a Design Review](https://site.scopture.com/docs/get-started/design-review)
+  - [Tutorials](https://site.scopture.com/docs/get-started/tutorials)
+- ** Definition **
+- Concepts
+  - [Canvas and Artifacts](https://site.scopture.com/docs/concepts/canvas-and-artifacts)
+  - [Model Parameters](https://site.scopture.com/docs/concepts/model-parameters)
+  - [Charter, Issues, and Decisions](https://site.scopture.com/docs/concepts/charter-issues-and-decisions)
+  - [Versions and Revisions](https://site.scopture.com/docs/concepts/versions-and-revisions)
+  - [Drawings, Sharing, and Export](https://site.scopture.com/docs/concepts/drawings-sharing-and-export)
+- Guides
+  - [Sheet Plotting Layout Content Organization](https://site.scopture.com/docs/guides/sheet-plotting-layouts)
+  - Engineering Toolkit
+    - [Engineering Toolkit](https://site.scopture.com/docs/guides/engineering-toolkit)
+    - [Architecture](https://site.scopture.com/docs/guides/engineering-toolkit/architecture)
+    - [Civil Engineering](https://site.scopture.com/docs/guides/engineering-toolkit/civil-engineering)
+    - [Mechanical Engineering](https://site.scopture.com/docs/guides/engineering-toolkit/mechanical-engineering)
+    - [Electrical Engineering](https://site.scopture.com/docs/guides/engineering-toolkit/electrical-engineering)
+    - [Aerospace Engineering](https://site.scopture.com/docs/guides/engineering-toolkit/aerospace-engineering)
+- ** Automation **
+- [AI Providers](https://site.scopture.com/docs/automation/ai-providers)
+- [MCP Tool](https://site.scopture.com/docs/automation/mcp-tool)
+- [Command-Line Interface](https://site.scopture.com/docs/automation/cli-tool)
+- [SQLite Runner](https://site.scopture.com/docs/automation/sqlite-runner)
+- [Python Sandbox](https://site.scopture.com/docs/automation/python-sandbox)
