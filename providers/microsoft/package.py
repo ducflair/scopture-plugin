@@ -11,7 +11,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
-from package_common import IGNORED_FILE_NAMES, copy_directory, package_root_contents_zip, update_json_version
+from fetch_docs import link_hosted_doc_references
+from package_common import (
+    IGNORED_FILE_NAMES,
+    copy_directory,
+    copy_packaged_skills,
+    package_root_contents_zip,
+    update_json_version,
+)
 
 MAX_COMPANION_FILES = 20
 MAX_COMPANION_FILE_BYTES = 5 * 1024 * 1024
@@ -70,20 +77,12 @@ def adapt_duc_skill(skill_root: Path) -> None:
     skill_file = skill_root / "SKILL.md"
     content = skill_file.read_text(encoding="utf-8")
     replacements = {
-        "bundled directly inside the relative `./docs/`, `./docs-ducpy/`, and `./docs-sql/` folders of this skill.":
-            "bundled as on-demand reference files under `./references/`. Each source document begins with a `## Source:` path heading.",
-        "**Bundled `ducpy` API reference** (`./docs-ducpy/llms.txt`, `./docs-ducpy/*.md`)":
-            "**Bundled `ducpy` API reference** (`./references/ducpy-api.md`, `./references/ducpy-guides-and-examples.md`)",
-        "**Bundled SQLite schema reference** (`./docs-sql/schema.md`, `./docs-sql/llms.txt`)":
-            "**Bundled SQLite schema reference** (`./references/sqlite-schema.md`)",
-        "**Bundled DUC concept guides** (`./docs/llms.txt`, `./docs/*.md`)":
-            "**Bundled DUC concept guides** (`./references/duc-concepts-and-guides.md`)",
-        "**Existing worked examples** (`./docs-ducpy/examples.md`)":
-            "**Existing worked examples** (`./references/ducpy-guides-and-examples.md`)",
+        "./docs-ducpy/llms.txt": "./references/ducpy-api.md",
+        "./docs-sql/schema.md": "./references/sqlite-schema.md",
+        "./docs-ducpy/examples.md": "./references/ducpy-guides-and-examples.md",
+        "](./docs-index.md)": "](./docs-index.md) and [bundled guide text](./references/duc-concepts-and-guides.md)",
     }
     for original, replacement in replacements.items():
-        if original not in content:
-            raise ValueError(f"Expected DUC skill text was not found for Microsoft packaging: {original}")
         content = content.replace(original, replacement)
     skill_file.write_text(content, encoding="utf-8")
 
@@ -173,11 +172,29 @@ def main() -> int:
         packaged_skills = package_root / "skills"
         if packaged_skills.exists():
             shutil.rmtree(packaged_skills)
-        shutil.copytree(skills_source, packaged_skills, ignore=shutil.ignore_patterns(*IGNORED_FILE_NAMES))
+        copy_packaged_skills(skills_source, packaged_skills)
 
         duc_skill = packaged_skills / "duc"
         if duc_skill.is_dir():
             adapt_duc_skill(duc_skill)
+        scopture_skill = packaged_skills / "scopture"
+        scopture_docs = scopture_skill / "docs"
+        if scopture_docs.is_dir():
+            bundle_reference_tree(
+                scopture_skill, scopture_docs, scopture_skill / "references" / "scopture-guides.md"
+            )
+            shutil.rmtree(scopture_docs)
+            skill_file = scopture_skill / "SKILL.md"
+            content = skill_file.read_text(encoding="utf-8")
+            skill_file.write_text(
+                content.replace(
+                    "](./docs-index.md)",
+                    "](./docs-index.md) and the [bundled guides](./references/scopture-guides.md)",
+                ),
+                encoding="utf-8",
+            )
+        for skill_file in packaged_skills.glob("*/SKILL.md"):
+            link_hosted_doc_references(skill_file)
         skill_entries = validate_skills(packaged_skills)
         create_icons(REPO_ROOT / "assets" / "scopture-plugin-icon.png", package_root)
 

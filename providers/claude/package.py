@@ -3,49 +3,23 @@
 
 import argparse
 import json
-import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path
-from posixpath import normpath
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
-from fetch_docs import DUCPY_BASE_URL, SKILL_DOC_SOURCES, SQL_REF_URL
-from package_common import copy_directory, merge_json_objects, package_root_contents_zip
+from fetch_docs import link_hosted_doc_references
+from package_common import copy_directory, copy_packaged_skills, merge_json_objects, package_root_contents_zip
 
-LOCAL_DOC_LINK = re.compile(r"(?<=\]\()(?:\./|\.\./[a-z-]+/)docs(?:-ducpy|-sql)?/[^#\s)]+")
 DOC_FOLDERS = ("scopture/docs", "duc/docs", "duc/docs-ducpy", "duc/docs-sql")
-REFERENCE_URLS = {
-    "duc/docs-ducpy/llms.txt": f"{DUCPY_BASE_URL}llms.txt",
-    "duc/docs-ducpy/examples.md": f"{DUCPY_BASE_URL}examples.html",
-    "duc/docs-sql/schema.md": SQL_REF_URL,
-}
-
-
-def hosted_doc_url(relative_path: str) -> str:
-    if relative_path in REFERENCE_URLS:
-        return REFERENCE_URLS[relative_path]
-    skill, folder, page = relative_path.split("/", 2)
-    if folder != "docs":
-        raise ValueError(f"No hosted documentation URL for {relative_path}")
-    base_url = SKILL_DOC_SOURCES[skill]
-    if page == "llms.txt":
-        return f"{base_url}/llms.txt"
-    if page == "index.md":
-        return f"{base_url}/docs"
-    return f"{base_url}/docs/{page.removesuffix('.md')}"
 
 
 def link_to_hosted_docs(skills_dir: Path) -> None:
-    """Keep workflow instructions in the skills and link to the full reference docs."""
+    """Keep workflow instructions and page maps in the skills."""
     for skill in skills_dir.glob("*/SKILL.md"):
-        content = LOCAL_DOC_LINK.sub(
-            lambda link: hosted_doc_url(normpath(f"{skill.parent.name}/{link[0]}")),
-            skill.read_text(encoding="utf-8"),
-        )
-        skill.write_text(content, encoding="utf-8")
+        link_hosted_doc_references(skill)
     for folder in DOC_FOLDERS:
         path = skills_dir / folder
         if path.exists():
@@ -109,7 +83,7 @@ def main() -> int:
         license_source = REPO_ROOT / "LICENSE"
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
-        copy_directory(skills_source, package_root / "skills")
+        copy_packaged_skills(skills_source, package_root / "skills")
         link_to_hosted_docs(package_root / "skills")
         package_root_contents_zip(package_root, output_zip)
 

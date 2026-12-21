@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
-from package_common import copy_directory, merge_json_objects, package_root_contents_zip
+from package_common import copy_directory, copy_packaged_skills, merge_json_objects, package_root_contents_zip
 
 
 def main() -> int:
@@ -67,7 +67,7 @@ def main() -> int:
         packaged_skills = package_root / "skills"
         if packaged_skills.exists():
             shutil.rmtree(packaged_skills)
-        copy_directory(skills_source, packaged_skills)
+        copy_packaged_skills(skills_source, packaged_skills)
         if license_source.is_file() and not (package_root / "LICENSE").is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
         package_root_contents_zip(package_root, output_zip)

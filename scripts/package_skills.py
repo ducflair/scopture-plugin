@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_docs import (
     SKILL_DOC_SOURCES,
+    add_doc_index,
     fetch_and_populate_skill_docs,
     fetch_ducpy_reference,
     fetch_sql_reference,
@@ -88,6 +89,8 @@ def main() -> int:
             except Exception as error:
                 raise RuntimeError(f"Failed to fetch ducpy/SQL reference for '{skill_name}': {error}") from error
 
+        if skill_name in SKILL_DOC_SOURCES:
+            add_doc_index(staged_folder)
         package_directory_tar(staged_folder, out_dir / f"{skill_name}-{version}.tar.gz", arcname=skill_name)
         package_directory_zip(staged_folder, out_dir / f"{skill_name}-{version}.zip", arcname=skill_name)
         print(f"  Packaged {skill_name}")

@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from posixpath import normpath
 
 # Mapping of primary Fumadocs sites
 SKILL_DOC_SOURCES = {
@@ -26,6 +27,79 @@ SKILL_DOC_SOURCES = {
 
 DUCPY_BASE_URL = "https://ducflair.github.io/duc/reference/python/"
 SQL_REF_URL = "https://ducflair.github.io/duc/reference/sql/"
+LOCAL_DOC_LINK = re.compile(r"(?<=\]\()(?:\./|\.\./[a-z-]+/)docs(?:-ducpy|-sql)?/[^#\s)]+")
+DOC_PAGE_HEADING = re.compile(r"^# ([^\n]+) \((/[^)]*)\)")
+DOC_INDEX_ENTRY = re.compile(r"^( *- \[[^\]]+\])\((/docs(?:/[^)\s]+)?)\)")
+DOC_INDEX_TARGETS = {"duc": "index.md", "scopture": "llms.txt"}
+
+
+def add_doc_index(skill_dir: Path) -> None:
+    """Write the English navigation plus any recursively discovered unlisted pages."""
+    base_url = SKILL_DOC_SOURCES[skill_dir.name]
+    docs_dir = skill_dir / "docs"
+    source = (docs_dir / "llms.txt").read_text(encoding="utf-8")
+    # Fumadocs lists English first, followed by a new top-level heading per locale.
+    english = source.lstrip().partition("\n# ")[0]
+    lines = ["# Documentation map", ""]
+    indexed_routes = set()
+    for line in english.splitlines():
+        if entry := DOC_INDEX_ENTRY.match(line):
+            label, route = entry.groups()
+            if not route.endswith("/api"):
+                lines.append(f"{label}({base_url}{route})")
+                indexed_routes.add(route)
+        elif re.fullmatch(r" *- [^\[]+", line):
+            lines.append(line)
+    if "/docs" not in indexed_routes:
+        raise ValueError(f"No English documentation index for {skill_dir.name}")
+
+    unlisted = []
+    for path in sorted(docs_dir.rglob("*.md")):
+        with path.open(encoding="utf-8") as page:
+            heading = DOC_PAGE_HEADING.match(page.readline())
+        if heading:
+            title, route = heading.groups()
+            if route.startswith("/docs/") and not route.endswith("/api") and route not in indexed_routes:
+                unlisted.append(f"- [{title}]({base_url}{route})")
+                indexed_routes.add(route)
+    if unlisted:
+        lines.extend(["", "## Additional pages", "", *unlisted])
+    (skill_dir / "docs-index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    skill_file = skill_dir / "SKILL.md"
+    content = skill_file.read_text(encoding="utf-8")
+    target = DOC_INDEX_TARGETS[skill_dir.name]
+    skill_file.write_text(content.replace(f"](./docs/{target})", "](./docs-index.md)"), encoding="utf-8")
+
+
+REFERENCE_URLS = {
+    "duc/docs-ducpy/llms.txt": f"{DUCPY_BASE_URL}llms.txt",
+    "duc/docs-ducpy/examples.md": f"{DUCPY_BASE_URL}examples.html",
+    "duc/docs-sql/schema.md": SQL_REF_URL,
+}
+
+
+def hosted_doc_url(relative_path: str) -> str:
+    if relative_path in REFERENCE_URLS:
+        return REFERENCE_URLS[relative_path]
+    skill, folder, page = relative_path.split("/", 2)
+    if folder != "docs":
+        raise ValueError(f"No hosted documentation URL for {relative_path}")
+    base_url = SKILL_DOC_SOURCES[skill]
+    if page == "llms.txt":
+        return f"{base_url}/llms.txt"
+    if page == "index.md":
+        return f"{base_url}/docs"
+    return f"{base_url}/docs/{page.removesuffix('.md')}"
+
+
+def link_hosted_doc_references(skill_file: Path) -> None:
+    """Resolve website documentation links when the original files are omitted."""
+    content = LOCAL_DOC_LINK.sub(
+        lambda link: hosted_doc_url(normpath(f"{skill_file.parent.name}/{link[0]}")),
+        skill_file.read_text(encoding="utf-8"),
+    )
+    skill_file.write_text(content, encoding="utf-8")
 
 
 def fetch_url(url: str, timeout: int = 25, max_retries: int = 3) -> str:
@@ -81,7 +155,7 @@ def parse_fumadocs_sections(content: str) -> list[tuple[str, str, str]]:
         sec = sec.strip()
         if not sec:
             continue
-        m = re.match(r"^# ([^\n]+) \((/[^\)]*)\)", sec)
+        m = DOC_PAGE_HEADING.match(sec)
         if not m:
             continue
         title = m.group(1).strip()

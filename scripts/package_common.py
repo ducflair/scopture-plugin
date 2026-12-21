@@ -9,6 +9,8 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+from fetch_docs import SKILL_DOC_SOURCES, add_doc_index
+
 IGNORED_FILE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX"}
 
 
@@ -60,6 +62,15 @@ def update_json_version(file_path: Path, version: str) -> None:
 def copy_directory(source: Path, destination: Path) -> None:
     """Copy a package tree without desktop metadata files."""
     shutil.copytree(source, destination, ignore=shutil.ignore_patterns(*IGNORED_FILE_NAMES))
+
+
+def copy_packaged_skills(source: Path, destination: Path) -> None:
+    """Copy staged skills, generating maps when packaging directly from source."""
+    copy_directory(source, destination)
+    for name in SKILL_DOC_SOURCES:
+        skill = destination / name
+        if (skill / "docs" / "llms.txt").is_file() and not (skill / "docs-index.md").is_file():
+            add_doc_index(skill)
 
 
 def package_directory_tar(source: Path, target: Path, arcname: str) -> None:
