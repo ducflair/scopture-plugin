@@ -1,6 +1,6 @@
 ---
 name: scopture
-description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
+description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes issue threads and attachments, organization discovery, 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 ---
 
 # Scopture Canvas Creation, Search, and Manipulation
@@ -94,11 +94,15 @@ Preserve IDs, bindings, memberships, frame/layer relationships, and block-instan
 
 ## Drawing Target Resolution and Search
 
-1. **Resolve named targets first.** When the user says "in", "inside", or "from" a named drawing, call `list_available_drawings` before querying. Prefer an exact name match and use the resolved `drawingId`; do not assume the active drawing is the target or search all drawings indiscriminately. Ask which drawing if matches remain ambiguous. If no match exists, say the target was not found among available workspace drawings.
+1. **Resolve named targets first.** Call `list_available_drawings` before querying a named drawing. Prefer an exact name match. For a named workspace, call `list_organizations` and match its `id` to the drawing's `organizationId`. Use `isPersonal` for the user's Personal workspace. Ask which drawing if multiple matches remain, or say when the named target could not be found.
 2. **Choose the SQL mode and poll once-submitted jobs.** `run_sqlite` accepts up to 100 `drawingIds` in per-drawing mode, 10 distinct drawings in attached mode, and one drawing in mutate mode. Server jobs queue behind bounded workers; submit once and poll the returned `jobId` with `check_python_run_job`. Keep polling that ID while queued, running, or applying. Mutation jobs commit in the background and sync to the open collaboration room. If the drawing revision changed during execution, inspect it before preparing a fresh mutation.
 3. **Conclude every search clearly.** Summarize the matches conversationally. For zero results, say: `Nothing found: No elements matching '<query>' were found in '<drawingName>'.`
 
-## Issue and Charter Deletion
+## Issue Threads and Charter
+
+Use `list_issues` to look up relevant issues on the same drawing. Write a cross-reference as bare `#<localId>` in Markdown prose, for example `See #42 for the mounting dimensions.` Use this form in `send_message.content` and `create_issues.issues[].firstMessage` so Scopture renders a clickable link. Use the issue's internal `id` in the `issueId` tool argument.
+
+Use `list_messages` with that drawing and issue ID to read the thread. Open the temporary URLs in each message's `attachments` to inspect accessible images and download files. Request the thread again for fresh links.
 
 You cannot delete Issues or Charter requirements, constraints, or decisions through Scopture automation. If asked to delete them, tell the user they must do it manually in Scopture. Do not bypass this through CLI, SQL, or Python. Close or dismiss an Issue only when that is the requested action.
 

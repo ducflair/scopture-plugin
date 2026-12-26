@@ -22,18 +22,18 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 
 ### Geometry and CAD [#geometry-and-cad]
 
-| Goal                                                                             | Libraries                                                                                     | Notes                                                         |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Solids from sketches, extrusions, revolves, lofts, sweeps, fillets, and chamfers | `build123d`                                                                                   | Builder and algebra styles both work; mix them freely         |
-| Standard parts: screws, nuts, washers, bearings, gears, threads, pipes           | `bd_warehouse`                                                                                | ISO and ASME catalogues with clearance and tap-hole data      |
-| Assemblies with named parts and joints                                           | `build123d` (`Compound(children=...)`, rigid, revolute, linear, cylindrical, and ball joints) | Part labels appear in the Model mode hierarchy                |
-| Freeform and curve-network surfaces                                              | `ocp_gordon`, OCP                                                                             | For skins and blends that lofts cannot describe               |
-| Low-level B-Rep work: healing, exact distances, topology queries                 | OCP (`cadquery-ocp`)                                                                          | build123d objects expose their OCP shapes through `.wrapped`  |
-| STEP, BREP, and STL exchange                                                     | `build123d`                                                                                   | `import_step`, `export_step`, `export_stl`                    |
-| Mesh checks, ray casting, mesh mass properties                                   | `trimesh`                                                                                     | Watertightness, wall-thickness probes, interference on meshes |
-| Robust mesh booleans                                                             | `manifold3d`                                                                                  | Guaranteed manifold results on tessellated geometry           |
-| Sections and 2D views from 3D                                                    | `build123d` (`section`, `project_to_viewport`, `ExportDXF`, `ExportSVG`)                      | Visible and hidden edges on separate layers                   |
-| DXF authoring with layers, blocks, dimensions, and hatches                       | `ezdxf`                                                                                       | Read existing drawings with `ezdxf.readfile`                  |
+| Goal                                                                             | Libraries                                                                                     | Notes                                                                                                    |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Solids from sketches, extrusions, revolves, lofts, sweeps, fillets, and chamfers | `build123d`                                                                                   | Builder and algebra styles both work; mix them freely                                                    |
+| Standard parts: screws, nuts, washers, bearings, gears, threads, pipes           | `bd_warehouse`                                                                                | ISO and ASME catalogues with clearance and tap-hole data                                                 |
+| Assemblies with named parts and joints                                           | `build123d` (`Compound(children=...)`, rigid, revolute, linear, cylindrical, and ball joints) | Part labels appear in the Model mode hierarchy                                                           |
+| Freeform and curve-network surfaces                                              | `ocp_gordon`, `nanocct`                                                                       | For skins and blends that lofts cannot describe                                                          |
+| Low-level B-Rep work: healing, exact distances, topology queries                 | `nanocct`                                                                                     | build123d exposes nanocct shapes through `.wrapped`. Kernel calls return C++ output parameters in tuples |
+| STEP, BREP, and STL exchange                                                     | `build123d`                                                                                   | `import_step`, `export_step`, `export_stl`                                                               |
+| Mesh checks, ray casting, mesh mass properties                                   | `trimesh`                                                                                     | Watertightness, wall-thickness probes, interference on meshes                                            |
+| Robust mesh booleans                                                             | `manifold3d`                                                                                  | Guaranteed manifold results on tessellated geometry                                                      |
+| Sections and 2D views from 3D                                                    | `build123d` (`section`, `drawing_view`, `ExportDXF`, `ExportSVG`)                             | Visible and hidden edges on separate layers                                                              |
+| DXF authoring with layers, blocks, dimensions, and hatches                       | `ezdxf`                                                                                       | Read existing drawings with `ezdxf.readfile`                                                             |
 
 ### Structures and solids [#structures-and-solids]
 
@@ -193,7 +193,7 @@ gap_mm = 20.0
 # Third-angle layout: front view at the origin, top view above it, right view beside it.
 views = {"Front": ((0, -1, 0), (0, 0, 1)), "Top": ((0, 0, 1), (0, 1, 0)), "Right": ((1, 0, 0), (0, 0, 1))}
 projected = {
-    name: bracket.project_to_viewport(center + Vector(*direction) * 1000, viewport_up=up, look_at=center)
+    name: bracket.drawing_view(center + Vector(*direction) * 1000, up=up, look_at=center)
     for name, (direction, up) in views.items()
 }
 

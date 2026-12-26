@@ -22,14 +22,14 @@ Use this guide as a map, for aircraft, rotorcraft, launchers, and spacecraft ali
 
 ### Geometry and packaging [#geometry-and-packaging]
 
-| Goal                                                   | Libraries                          | Notes                                                        |
-| ------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------ |
-| Wings, fuselages, nacelles, and fairings from sections | `build123d`                        | Lofts, sweeps, and mirrors with exact volumes                |
-| Freeform skins from curve networks                     | `ocp_gordon`, OCP                  | Gordon surfaces where a loft is not enough                   |
-| Airfoils                                               | `numpy`, attached coordinate files | Analytic NACA families or Selig-format `.dat` files          |
-| Packaging, interfaces, and clearances                  | `build123d` assemblies             | Named parts and an agreed vehicle frame                      |
-| Mass properties of solids                              | `build123d`                        | `volume`, `center()`, and `matrix_of_inertia` with a density |
-| Mesh checks and exchange                               | `trimesh`, `meshio`                | Watertightness and conversion for external solvers           |
+| Goal                                                   | Libraries                          | Notes                                                                                    |
+| ------------------------------------------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| Wings, fuselages, nacelles, and fairings from sections | `build123d`                        | Lofts, sweeps, and mirrors with exact volumes                                            |
+| Freeform skins from curve networks                     | `ocp_gordon`, `nanocct`            | Gordon surfaces where a loft is not enough                                               |
+| Airfoils                                               | `numpy`, attached coordinate files | Analytic NACA families or Selig-format `.dat` files                                      |
+| Packaging, interfaces, and clearances                  | `build123d` assemblies             | Named parts and an agreed vehicle frame                                                  |
+| Mass properties of solids                              | `build123d`                        | `volume`, `center()`, and `matrix_of_inertia` in g·mm² when material density is assigned |
+| Mesh checks and exchange                               | `trimesh`, `meshio`                | Watertightness and conversion for external solvers                                       |
 
 ### Aerodynamics and atmosphere [#aerodynamics-and-atmosphere]
 

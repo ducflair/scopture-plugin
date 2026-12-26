@@ -59,6 +59,7 @@ Remote CLI commands and MCP tools use the same validated backend operations and 
 | Capability                        | CLI                                              | MCP                                                        |
 | --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | Create/list/read drawings         | `drawing create/list/get`                        | `create_drawing`, `list_available_drawings`, `get_drawing` |
+| Find organizations by name or ID  | `orgs list`                                      | `list_organizations`                                       |
 | Patch drawing records             | `update-drawing`                                 | `update_drawing`                                           |
 | Rename a drawing                  | `charter rename <target> <name>`                 | `rename_drawing`                                           |
 | Inspect/filter elements and files | `elements`, `cat`, `files`                       | `get_elements`, `get_external_files`                       |
@@ -66,6 +67,7 @@ Remote CLI commands and MCP tools use the same validated backend operations and 
 | Python and SQL                    | `run-python`, `run-sql`                          | `run_python_code`, `run_sqlite`                            |
 | Check sandbox jobs                | `check-job`                                      | `check_python_run_job`                                     |
 | Issue lifecycle                   | `issues list/create/update/close/reopen/dismiss` | `list_issues`, `create_issues`, `update_issue`             |
+| Issue threads and attachments     | `issues messages/reply`                          | `list_messages`, `send_message`                            |
 | Charter inspection and status     | `charter get`                                    | `get_charter`, `update_charter_status`                     |
 
 To render a drawing, call `get_drawing_screenshot` with `viewport: { x, y, width, height }` in scene coordinates, or `elementId` plus `viewConfig` for model camera/display/clipping settings. Output `width`/`height` are pixels. No open client is required. Small images are inline by default; large screenshots return a signed download URL. Set `responseMode: "presigned-url"` to always request a link. `export_asset` supplies image/vector/CAD files as short-lived download URLs; it accepts the same viewport/view settings and STL `meshOptions`.
@@ -74,7 +76,9 @@ Screenshots are read-only and do not flush editor changes. Both screenshot respo
 
 Download presigned URLs with HTTP **GET**. Their signatures authorize that method; a **HEAD** request can return 403 even when downloading with GET succeeds.
 
-MCP additionally exposes Issue messages, user lookup, charter changes, version inspection/recovery, server text search and live model-mode commands. Saved checkpoints and deltas can be restored without an open client, preserving current Issues and charter and recording a rollback version. The CLI has no dedicated commands for those operations. Structural comparison of local or remote drawings, OS file destinations, desktop focus, offline drawings and local sandbox execution remain CLI capabilities.
+In an issue’s opening message or reply, use a bare `#42` in Markdown prose to link issue 42 on the same drawing. Find the number in `localId` and use the internal issue ID to address the thread. Thread reads include temporary download URLs for accessible attachments.
+
+MCP additionally exposes user lookup, charter changes, version inspection/recovery, server text search and live model-mode commands. Saved checkpoints and deltas can be restored without an open client, preserving current Issues and charter and recording a rollback version. Structural comparison of local or remote drawings, OS file destinations, desktop focus, offline drawings and local sandbox execution remain CLI capabilities.
 
 Neither interface exposes deletion of Issues or Charter items. The user must delete them manually in Scopture. Use close or dismiss when that is the intended Issue action; SQL and Python drawing updates preserve existing Issue and message identities.
 

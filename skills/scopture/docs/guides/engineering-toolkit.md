@@ -53,7 +53,7 @@ A Model Element can change its output kind at any time without losing its identi
 
 | `kind`       | Good for                                                                              | What the reviewer gets                                                    |
 | ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `parametric` | Exact solids and assemblies from build123d or OCP, and tessellated meshes             | Model mode with hierarchy, measurement, sectioning, and saved viewpoints  |
+| `parametric` | Exact solids and assemblies from build123d or nanocct, and tessellated meshes         | Model mode with hierarchy, measurement, sectioning, and saved viewpoints  |
 | `ifc`        | Building and infrastructure objects with classes, properties, and quantities          | The IFC file plus a 3D preview with its spatial structure                 |
 | `dxf`, `dwg` | Scaled 2D geometry: plans, sections, profiles, flat patterns, views projected from 3D | Layered CAD linework on the canvas and a file for CAD exchange            |
 | `svg`        | Vector diagrams: schematics, single-line diagrams, Mermaid flows, annotated sketches  | Sharp artwork at any zoom, with PDF and PNG renditions in Share           |
@@ -63,7 +63,7 @@ A Model Element can change its output kind at any time without losing its identi
 | `pdf`        | Reports, data sheets, multi-page documents                                            | Inline pages                                                              |
 | `kicad`      | A `.kicad_pcb` board                                                                  | Board views on the canvas, 3D in Model mode, fabrication outputs in Share |
 
-When a reviewer needs to select, restyle, move, or dimension individual items, such as room tags, gridlines, labels, or markups, create native DUC elements from a drawing-level job instead. See the [`ducpy` reference](https://duc.ducflair.com/docs/python/overview) for element builders. Interactive HTML (Plotly) and video (ImageIO with FFmpeg) are not Model Element outputs, but a drawing-level job can attach them to the drawing as files.
+Create native DUC elements from a drawing-level job when reviewers need to select, restyle, or dimension individual 2D canvas objects such as room tags, gridlines, labels, or markups. Keep 3D bodies in parametric Model Elements for inspection and measurement in Model mode and 2D CAD with DXF. See the [`ducpy` reference](https://duc.ducflair.com/docs/python/overview) for element builders.
 
 ## One source, many views [#one-source-many-views]
 
@@ -83,20 +83,20 @@ A change in the Parameters panel marks every dependant stale and regenerates it,
 
 Most projects already have authoritative files. Attach them to the drawing, list them as inputs of the Model Element that uses them, and read them by file ID. A change to the attached revision regenerates the dependent output.
 
-| Source                                                                | Read it with                                   |
-| --------------------------------------------------------------------- | ---------------------------------------------- |
-| STEP, BREP                                                            | `build123d.import_step`, OCP                   |
-| IFC (IFC2X3, IFC4, IFC4X3)                                            | `ifcopenshell`                                 |
-| DXF, DWG                                                              | `ezdxf`; `dwgdxf` converts DWG to DXF first    |
-| STL, OBJ, PLY, 3MF                                                    | `trimesh`                                      |
-| Meshes and solver results (VTK, VTU, Gmsh, Abaqus, Nastran, and more) | `meshio`, `pyvista`                            |
-| GeoTIFF and other rasters; Shapefile, GeoPackage, GeoJSON             | `rasterio`; `geopandas`                        |
-| LAS and LAZ point clouds                                              | `laspy`, `open3d`                              |
-| LandXML, gbXML, and other XML exchange formats                        | `lxml`                                         |
-| EPANET and SWMM `.inp` models                                         | `wntr`; `pyswmm`                               |
-| Touchstone S-parameters                                               | `scikit-rf`                                    |
-| Gerber and Excellon; `.kicad_pcb`                                     | `gerbonara`; `emit_output(path, kind="kicad")` |
-| CSV, XLSX, PDF                                                        | `pandas`, `openpyxl`, `pypdf`                  |
+| Source                                                                | Read it with                                     |
+| --------------------------------------------------------------------- | ------------------------------------------------ |
+| STEP, BREP                                                            | `build123d.import_step`, `build123d.import_brep` |
+| IFC (IFC2X3, IFC4, IFC4X3)                                            | `ifcopenshell`                                   |
+| DXF, DWG                                                              | `ezdxf`; `dwgdxf` converts DWG to DXF first      |
+| STL, OBJ, PLY, 3MF                                                    | `trimesh`                                        |
+| Meshes and solver results (VTK, VTU, Gmsh, Abaqus, Nastran, and more) | `meshio`, `pyvista`                              |
+| GeoTIFF and other rasters; Shapefile, GeoPackage, GeoJSON             | `rasterio`; `geopandas`                          |
+| LAS and LAZ point clouds                                              | `laspy`, `open3d`                                |
+| LandXML, gbXML, and other XML exchange formats                        | `lxml`                                           |
+| EPANET and SWMM `.inp` models                                         | `wntr`; `pyswmm`                                 |
+| Touchstone S-parameters                                               | `scikit-rf`                                      |
+| Gerber and Excellon; `.kicad_pcb`                                     | `gerbonara`; `emit_output(path, kind="kicad")`   |
+| CSV, XLSX, PDF                                                        | `pandas`, `openpyxl`, `pypdf`                    |
 
 This is also how specialist tools join the workflow. Run a validated CFD, crash, or code-checking package where it lives, attach its result files, and use the sandbox to compare, plot, and connect those results to the geometry and requirements they describe.
 

@@ -102,6 +102,7 @@ The target can be a local path or a remote drawing UUID/slug. The CLI reuses the
 
 ```bash
 scopture ls                          # no target: lists accessible remote drawings
+scopture orgs list                   # organization names, IDs, and Personal workspace
 scopture drawing get <drawing-id>
 scopture auth status
 ```
@@ -110,8 +111,12 @@ scopture auth status
 
 ```bash
 scopture charter get model.duc       # requirements (MUST/SHOULD), constraints, decisions
-scopture issues list model.duc       # open/closed issues and reviewer threads
+scopture issues list DRAWING_ID --json
+scopture issues messages DRAWING_ID ISSUE_ID --json
+scopture issues reply DRAWING_ID ISSUE_ID --content 'See #42 for the mounting dimensions.'
 ```
+
+Use the numeric `localId` from the issue list as a bare `#42` reference in Markdown prose for `issues reply` and `issues create --content`. Pass the internal issue ID as `ISSUE_ID`. Remote thread results include temporary URLs for accessible attachments. Match the `organizationId` in `scopture ls --json` to the ID from `scopture orgs list` when choosing a workspace.
 
 ## Common workflows
 

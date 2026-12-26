@@ -169,7 +169,7 @@ Submit complete changed records, including element revision fields, to the MCP `
 
 | Capability                               | Expected result                                                                 | Python package(s)                          |
 | ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------ |
-| CAD solids / STEP                        | Parametric geometry, B-Rep, STEP import/export                                  | `build123d, cadquery-ocp-novtk`            |
+| CAD solids / STEP                        | Parametric geometry, B-Rep, STEP import/export                                  | `build123d, nanocct`                       |
 | Standard parts                           | Fasteners, nuts, washers, bearings, gears, threads and pipes for build123d      | `bd_warehouse`                             |
 | BIM / IFC                                | Building objects and properties                                                 | `ifcopenshell`                             |
 | BIM requirements and coordination        | IDS validation, clash detection, model differences and patch recipes            | `ifctester, ifcclash, ifcdiff, ifcpatch`   |
