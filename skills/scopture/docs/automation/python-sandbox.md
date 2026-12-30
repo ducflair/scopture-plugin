@@ -175,7 +175,7 @@ Submit complete changed records, including element revision fields, to the MCP `
 | BIM requirements and coordination        | IDS validation, clash detection, model differences and patch recipes            | `ifctester, ifcclash, ifcdiff, ifcpatch`   |
 | 2D CAD / DXF                             | Layers, blocks, entities and drawings                                           | `ezdxf`                                    |
 | Spreadsheets                             | Create and edit XLSX files, evaluate and verify formulas                        | `openpyxl`, `ironcalc`                     |
-| Mesh generation                          | Surface/volume mesh, B-Rep meshing, physical groups                             | `netgen-mesher` / `gmsh`                   |
+| Mesh generation                          | Surface/volume mesh, B-Rep meshing, physical groups                             | `gmsh`                                     |
 | Mesh conversion                          | FEM/CFD format and field exchange                                               | `meshio`                                   |
 | Geometry QA                              | Watertightness, 3D manifold booleans, topology, intersections                   | `trimesh, manifold3d, shapely, rtree`      |
 | 3D simulation images                     | Mesh/scalar fields, slices, streamlines, PNG screenshots                        | `pyvista`                                  |

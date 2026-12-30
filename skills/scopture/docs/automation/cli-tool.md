@@ -91,7 +91,7 @@ scopture render <drawing-id> --element <model-id> --view top -o model.png
 scopture render <drawing-id> --element <model-id> --view-config ./view.json -o model-custom.png
 ```
 
-Omit `--out` on `drawing create` to create a remote drawing. Render targets accept local paths or remote IDs. `--viewport` selects scene coordinates; `--width` and `--height` set output pixels. Model view options require `--element`. The view JSON supports camera, display, material, clipping, and explode settings.
+Omit `--out` on `drawing create` to create a remote drawing. Render targets accept local paths or remote IDs. `--viewport` selects scene coordinates; `--width` and `--height` set output pixels. Model view options require `--element`. The view JSON supports camera, display, material, clipping, explode, zebra, and studio settings. For a presentation picture with soft shadows, pass `{"studio":{"active":true}}`.
 
 Whole-canvas snapshots reuse saved model thumbnails. Explicit model renders evaluate their geometry for the requested camera; missing canvas previews are generated with bounded concurrency and cached locally. Local CAD exports accept `--element <model-id>` for STEP, STL, IFC and the other supported geometry formats. `active-3d-model` also needs an explicit element when multiple models exist. `diff` accepts local paths and remote drawing IDs; remote comparisons download authorized snapshots into temporary storage. `--server` applies to remote Python and SQL targets.
 

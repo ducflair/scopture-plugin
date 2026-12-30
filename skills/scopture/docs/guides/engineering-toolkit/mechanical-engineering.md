@@ -43,7 +43,7 @@ Use this guide as a map. Combine what is here with the [aerospace](/docs/guides/
 | Frames, trusses, and plates                                               | `PyNiteFEA` (`from Pynite import FEModel3D`) | Load combinations, P–Delta, tension- or compression-only members, springs       |
 | Custom finite elements: 2D and 3D elasticity, modal, buckling, conduction | `scikit-fem`, `scipy`                        | Write the weak form you need; assemble and solve sparse systems                 |
 | Large deformation and hyperelastic materials                              | `felupe`                                     | Seals, rubber mounts, snap fits                                                 |
-| Meshes from STEP                                                          | `gmsh`, `netgen-mesher`                      | Physical groups, size fields, local refinement                                  |
+| Meshes from STEP                                                          | `gmsh`                                       | Physical groups, size fields, local refinement                                  |
 | Large sparse solves                                                       | `pyamg`, `scipy.sparse`                      | Algebraic multigrid preconditioning                                             |
 | Field visualisation                                                       | `pyvista`                                    | Off-screen screenshots, slices, contours, warped shapes                         |
 | Topology and shape exploration                                            | `scikit-fem`, `pymoo`                        | Candidate layouts to inform a design                                            |

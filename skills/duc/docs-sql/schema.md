@@ -44,7 +44,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto | Default |
 | --- | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |  |
+| id | INTEGER |  | ✓ |  | auto_inc |  |
 | owner_type | TEXT |  |  |  |  |  |
 | owner_id | TEXT |  |  |  |  |  |
 | sort_order | INTEGER |  |  |  |  | 0 |
@@ -686,7 +686,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Default |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |  |
+| id | INTEGER |  | ✓ |  |  |
 | title | TEXT |  |  |  | &#39;&#39; |
 | description | TEXT | ✓ |  |  |  |
 | objective | TEXT |  |  |  | &#39;&#39; |
@@ -946,7 +946,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| sort_order | INTEGER | ✓ | ✓ |  |
+| sort_order | INTEGER |  | ✓ |  |
 | actor_identifier | TEXT |  |  |  |
 | actor_name | TEXT | ✓ |  |  |
 | role | TEXT |  |  |  |
@@ -999,7 +999,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Default |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |  |
+| id | INTEGER |  | ✓ |  |  |
 | view_background_color | TEXT |  |  |  |  |
 | lock_background_color | INTEGER |  |  |  | 0 |
 
@@ -1335,7 +1335,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Default |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |  |
+| id | INTEGER |  | ✓ |  |  |
 | scroll_x | REAL |  |  |  | 0.0 |
 | scroll_y | REAL |  |  |  | 0.0 |
 | zoom | REAL |  |  |  | 1.0 |
@@ -2453,7 +2453,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto | Default |
 | --- | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |  |
+| id | INTEGER |  | ✓ |  | auto_inc |  |
 | file_id | TEXT |  |  |  |  |  |
 | revision_id | TEXT |  |  |  |  |  |
 | mime_type | TEXT |  |  |  |  |  |
@@ -2615,7 +2615,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto | Default |
 | --- | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |  |
+| id | INTEGER |  | ✓ |  | auto_inc |  |
 | owner_type | TEXT |  |  |  |  |  |
 | owner_id | INTEGER |  |  |  |  |  |
 | sort_order | INTEGER |  |  |  |  | 0 |
@@ -2802,7 +2802,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |
+| id | INTEGER |  | ✓ |  | auto_inc |
 | element_id | TEXT |  |  | ✓ |  |
 | sort_order | INTEGER |  |  |  |  |
 
@@ -2922,6 +2922,20 @@ erDiagram
         text zebra_color_scheme
         float zebra_opacity
         text zebra_mapping_mode
+        int studio_active
+        text studio_environment
+        float studio_env_intensity
+        float studio_env_rotation
+        int studio_high_res_environment
+        text studio_background
+        text studio_tone_mapping
+        float studio_exposure
+        text studio_texture_mapping
+        float studio_shadow_intensity
+        float studio_shadow_softness
+        float studio_ao_intensity
+        float studio_metalness
+        float studio_roughness
     }
 ```
 
@@ -2990,6 +3004,20 @@ erDiagram
 | zebra_color_scheme | TEXT |  |  |  | &#39;blackwhite&#39; |
 | zebra_opacity | REAL |  |  |  | 1.0 |
 | zebra_mapping_mode | TEXT |  |  |  | &#39;reflection&#39; |
+| studio_active | INTEGER |  |  |  | 0 |
+| studio_environment | TEXT |  |  |  | &#39;studio&#39; |
+| studio_env_intensity | REAL |  |  |  | 1.0 |
+| studio_env_rotation | REAL |  |  |  | 0.0 |
+| studio_high_res_environment | INTEGER |  |  |  | 0 |
+| studio_background | TEXT |  |  |  | &#39;transparent&#39; |
+| studio_tone_mapping | TEXT |  |  |  | &#39;neutral&#39; |
+| studio_exposure | REAL |  |  |  | 1.0 |
+| studio_texture_mapping | TEXT |  |  |  | &#39;parametric&#39; |
+| studio_shadow_intensity | REAL |  |  |  | 0.5 |
+| studio_shadow_softness | REAL |  |  |  | 0.2 |
+| studio_ao_intensity | REAL |  |  |  | 0.5 |
+| studio_metalness | REAL |  |  |  | 0.0 |
+| studio_roughness | REAL |  |  |  | 0.4 |
 
 ### Indexes
 
@@ -3061,7 +3089,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |
+| id | INTEGER |  | ✓ |  | auto_inc |
 | from_schema_version | INTEGER |  |  |  |  |
 | to_schema_version | INTEGER |  |  |  |  |
 | migration_name | TEXT |  |  |  |  |
@@ -3112,8 +3140,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3137,7 +3165,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_blocks_docsize
@@ -3156,7 +3184,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_blocks_idx
@@ -3202,8 +3230,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3227,7 +3255,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_element_doc_docsize
@@ -3246,7 +3274,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_element_doc_idx
@@ -3292,8 +3320,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3317,7 +3345,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_element_model_docsize
@@ -3336,7 +3364,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_element_model_idx
@@ -3382,8 +3410,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3407,7 +3435,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_element_text_docsize
@@ -3426,7 +3454,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_element_text_idx
@@ -3472,8 +3500,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3497,7 +3525,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_elements_docsize
@@ -3516,7 +3544,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_elements_idx
@@ -3562,8 +3590,8 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| k | text |  | ✓ |  |
-| v | integer | ✓ |  |  |
+| k |  |  | ✓ |  |
+| v |  | ✓ |  |  |
 
 ### Indexes
 
@@ -3587,7 +3615,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | block | BLOB | ✓ |  |  |
 
 ## search_external_file_text_docsize
@@ -3606,7 +3634,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK |
 | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |
+| id | INTEGER |  | ✓ |  |
 | sz | BLOB | ✓ |  |  |
 
 ## search_external_file_text_idx
@@ -3735,7 +3763,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Auto | Default |
 | --- | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  | auto_inc |  |
+| id | INTEGER |  | ✓ |  | auto_inc |  |
 | owner_type | TEXT |  |  |  |  |  |
 | owner_id | TEXT |  |  |  |  |  |
 | sort_order | INTEGER |  |  |  |  | 0 |
@@ -3859,7 +3887,7 @@ erDiagram
 
 | Column | Type | Nullable | PK | FK | Default |
 | --- | --- | --- | --- | --- | --- |
-| id | INTEGER | ✓ | ✓ |  |  |
+| id | INTEGER |  | ✓ |  |  |
 | current_version | INTEGER |  |  |  | 0 |
 | current_schema_version | INTEGER |  |  |  | 1 |
 | user_checkpoint_version_id | TEXT | ✓ |  |  |  |

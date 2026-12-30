@@ -8,16 +8,16 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 
 ## How architectural work maps onto Scopture [#how-architectural-work-maps-onto-scopture]
 
-| Work                                         | In Scopture                                                                                                 |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| The building model                           | An IFC file opened as a Model Element, or IFC authored and modified in Python and emitted with `kind="ifc"` |
-| Schedules: rooms, doors, finishes, equipment | Table or XLSX outputs keyed by IFC GlobalId                                                                 |
-| Plans, sections, elevations                  | DXF from CAD or ezdxf, DWG converted with `dwgdxf`, and non-destructive Model mode sections of the IFC      |
-| Massing and design options                   | Parametric build123d models driven by the [Parameters panel](/docs/concepts/model-parameters)               |
-| Site context                                 | GIS and terrain files read with GeoPandas and Rasterio                                                      |
-| Environmental studies                        | Images and tables per room, facade, or option                                                               |
-| Room data sheets, reports, presentations     | Typst documents, and plots arranged with the [sheet plotting layouts](/docs/guides/sheet-plotting-layouts)  |
-| Review                                       | Issues anchored to a model location; decisions recorded against the charter                                 |
+| Work                                         | In Scopture                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The building model                           | An IFC file opened as a Model Element, or build123d parts tagged with their IFC class and emitted with `kind="ifc"` |
+| Schedules: rooms, doors, finishes, equipment | Table or XLSX outputs keyed by IFC GlobalId                                                                         |
+| Plans, sections, elevations                  | DXF from CAD or ezdxf, DWG converted with `dwgdxf`, and non-destructive Model mode sections of the IFC              |
+| Massing and design options                   | Parametric build123d models driven by the [Parameters panel](/docs/concepts/model-parameters)                       |
+| Site context                                 | GIS and terrain files read with GeoPandas and Rasterio                                                              |
+| Environmental studies                        | Images and tables per room, facade, or option                                                                       |
+| Room data sheets, reports, presentations     | Typst documents, and plots arranged with the [sheet plotting layouts](/docs/guides/sheet-plotting-layouts)          |
+| Review                                       | Issues anchored to a model location; decisions recorded against the charter                                         |
 
 ## What you can reach for [#what-you-can-reach-for]
 
@@ -26,7 +26,8 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 | Goal                                                          | Libraries                                                                 | Notes                                                                                     |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Read and filter IFC by class, property, and spatial structure | `ifcopenshell`, `ifcopenshell.util.element`, `ifcopenshell.util.selector` | IFC2X3, IFC4, and IFC4X3                                                                  |
-| Author or modify IFC                                          | `ifcopenshell.api`, `ifcopenshell.util.shape_builder`                     | Spatial structure, products, geometry, property and quantity sets                         |
+| Author building elements                                      | `build123d` with an `ifc` tag on each part                                | Shape the parts as solids and let the tag carry class, storey, and properties             |
+| Modify IFC, or author spaces and relationships                | `ifcopenshell.api`, `ifcopenshell.util.shape_builder`                     | Spatial structure, products, geometry, property and quantity sets                         |
 | Areas, volumes, and footprints from IFC geometry              | `ifcopenshell.geom`, `ifcopenshell.util.shape`                            | Geometry is returned in metres regardless of project units                                |
 | Check models against IDS requirements                         | `ifctester`                                                               | Attached `.ids` files or requirements written in Python; HTML, JSON, ODS, and BCF reports |
 | Clash and clearance checks                                    | `ifcclash`, `ifcopenshell.geom`, `trimesh`                                | Hard and clearance clashes between models or element groups                               |
@@ -37,14 +38,14 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 
 ### Form, plans, and site [#form-plans-and-site]
 
-| Goal                                              | Libraries                         | Notes                                           |
-| ------------------------------------------------- | --------------------------------- | ----------------------------------------------- |
-| Massing, facades, and parametric components       | `build123d`                       | Exact solids with volumes and areas             |
-| Plan polygons: areas, setbacks, offsets, overlaps | `shapely`                         | Gross and net areas, efficiency ratios          |
-| CAD backgrounds and plan linework                 | `ezdxf`, `dwgdxf`                 | Layers, blocks, scaled output                   |
-| Site context, zoning layers, terrain              | `geopandas`, `pyproj`, `rasterio` | Reproject everything into the project CRS first |
-| Visibility, overshadowing, solar envelopes        | `trimesh`, `pvlib`                | Ray casting against site and building meshes    |
-| Circulation and travel distances                  | `networkx`, `shapely`             | Graphs of rooms, doors, and routes              |
+| Goal                                                | Libraries                         | Notes                                                        |
+| --------------------------------------------------- | --------------------------------- | ------------------------------------------------------------ |
+| Building elements, massing, facades, and components | `build123d`                       | Exact solids with volumes and areas, exported to IFC or STEP |
+| Plan polygons: areas, setbacks, offsets, overlaps   | `shapely`                         | Gross and net areas, efficiency ratios                       |
+| CAD backgrounds and plan linework                   | `ezdxf`, `dwgdxf`                 | Layers, blocks, scaled output                                |
+| Site context, zoning layers, terrain                | `geopandas`, `pyproj`, `rasterio` | Reproject everything into the project CRS first              |
+| Visibility, overshadowing, solar envelopes          | `trimesh`, `pvlib`                | Ray casting against site and building meshes                 |
+| Circulation and travel distances                    | `networkx`, `shapely`             | Graphs of rooms, doors, and routes                           |
 
 ### Environment and comfort [#environment-and-comfort]
 
@@ -81,6 +82,48 @@ Use this guide as a map. Pair it with the [civil](/docs/guides/engineering-toolk
 ## Worked examples [#worked-examples]
 
 Each example runs as written in the Python sandbox and checks itself before emitting anything.
+
+### Model in build123d, describe it in IFC [#model-in-build123d-describe-it-in-ifc]
+
+Shape every part in build123d, then say what it is with an `ifc` tag. `emit_output(..., kind="ifc")` writes one IFC product per part, and exporting a parametric model to IFC uses the same tags.
+
+```python
+from build123d import Align, Box, Color, Compound, Cylinder, GeomType, Pos, fillet
+
+BASE = (Align.MIN, Align.MIN, Align.MIN)
+length, thickness, height = 6000, 300, 3000  # millimetres
+
+wall = Box(length, thickness, height, align=BASE)
+wall -= Pos(1800, 0, 900) * Box(1500, thickness, 1200, align=BASE)
+wall.label, wall.color = "South wall", Color("Bisque")
+wall.ifc = {
+    "class": "IfcWall",
+    "properties": {"Pset_WallCommon": {"IsExternal": True, "LoadBearing": True, "FireRating": "REI 60"}},
+}
+
+column = Pos(length + 600, thickness / 2, 0) * Cylinder(150, height, align=(Align.CENTER, Align.CENTER, Align.MIN))
+column = fillet(column.edges().filter_by(GeomType.CIRCLE), 20)
+column.label, column.ifc = "Column C1", {"class": "IfcColumn"}
+
+slab = Pos(-300, -300, -250) * Box(length + 1500, 4000, 250, align=BASE)
+slab.label, slab.ifc = "Ground slab", {"class": "IfcSlab"}
+
+ground_floor = Compound(label="Ground floor", children=[slab, wall, column])
+ground_floor.ifc = {"storey": "Ground floor"}
+
+emit_output(ground_floor, kind="ifc", filename="ground-floor.ifc")
+```
+
+| Tag key      | Meaning                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `class`      | Any IFC4 element class, such as `IfcWall`, `IfcDoor`, or `IfcBeam`. Parts without one become `IfcBuildingElementProxy` |
+| `storey`     | Storey name. Set it on an assembly to place everything inside it                                                       |
+| `properties` | Property sets as `{"Pset_WallCommon": {"FireRating": "REI 60"}}`                                                       |
+| `name`       | Product name. Defaults to the part’s `label`                                                                           |
+
+A `class` on an assembly makes the whole assembly one product, which suits a stair or a window made of several solids. Set the tag after the last boolean or fillet, because those operations return a new shape. Model in millimetres.
+
+Curved surfaces are written as fine facets, and other BIM tools open the parts as fixed shapes. Use native IfcOpenShell geometry, as below, when someone must edit wall lengths or profiles in another tool.
 
 ### Author a small IFC model [#author-a-small-ifc-model]
 
