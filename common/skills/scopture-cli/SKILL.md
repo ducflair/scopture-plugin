@@ -2,7 +2,7 @@
 name: scopture-cli
 description: "Inspect, query, test, mutate, diff, render, and export Scopture/DUC (`.duc`) drawings from the terminal with the `scopture` CLI. Use whenever the user has a local `.duc` file or remote drawing and wants to see what's in it, find or filter elements, run read-only or mutative SQL, test Python code or mutate drawing state/elements via the Python sandbox, compare two versions, render a preview image, extract embedded STEP/IFC files, export to STEP/DXF, review a drawing's charter or issues, or open it in the desktop app, even if they never mention the CLI. For understanding Scopture canvas standards specifically use the `scopture` skill; for writing `ducpy` code or adjacent logic to the `.duc` use the `duc` skill."
 metadata:
-  version: "1.4.5"
+  version: "1.4.6"
 ---
 # Scopture CLI
 
@@ -103,6 +103,7 @@ The target can be a local path or a remote drawing UUID/slug. The CLI reuses the
 
 ```bash
 scopture ls                          # no target: lists accessible remote drawings
+scopture orgs list                   # organization names, IDs, and Personal workspace
 scopture drawing get <drawing-id>
 scopture auth status
 ```
@@ -111,8 +112,12 @@ scopture auth status
 
 ```bash
 scopture charter get model.duc       # requirements (MUST/SHOULD), constraints, decisions
-scopture issues list model.duc       # open/closed issues and reviewer threads
+scopture issues list DRAWING_ID --json
+scopture issues messages DRAWING_ID ISSUE_ID --json
+scopture issues reply DRAWING_ID ISSUE_ID --content 'See #42 for the mounting dimensions.'
 ```
+
+Use the numeric `localId` from the issue list as a bare `#42` reference in Markdown prose for `issues reply` and `issues create --content`. Pass the internal issue ID as `ISSUE_ID`. Remote thread results include temporary URLs for accessible attachments. Match the `organizationId` in `scopture ls --json` to the ID from `scopture orgs list` when choosing a workspace.
 
 ## Common workflows
 

@@ -2,7 +2,7 @@
 name: duc
 description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.4.5"
+  version: "1.4.6"
 ---
 # DUC Core Canvas Library Skill
 
@@ -41,7 +41,7 @@ Agents must adhere strictly to this priority order:
 * **Modular Model Elements (Components & Assemblies)**: When creating complex 3D models or assemblies, do not write a single monolithic script. Break the design into modular Model Elements:
   - **Parameters**: Elements defining dimensions, configuration values, or domain rules.
   - **Component Geometry**: Elements providing reusable geometric parts or helper functions without calling `emit_output(...)`.
-  - **Assembly Root**: A top-level Model Element that imports components using `from duc_model.<element_id> import ...`, combines them into an assembly, and calls `emit_output(..., kind="parametric")` once.
+  - **Assembly Root**: A top-level Model Element that imports components using `from duc_model.<element_id> import ...`, combines them into an assembly, and calls `emit_output(..., kind="parametric")` once, or `kind="ifc"` for a building (see the `scopture` skill for tagging build123d parts with IFC classes).
   Refer to [Model Modularization](https://duc.ducflair.com/docs/concepts/model-modularization) for dependency graphs, patterns, and `duc_model` import conventions.
 * **Modular Doc Elements**: Long documents compose the same way: each chapter or shared style is its own Doc Element, imported with Typst `#import`/`#include` from `/scopture-docs/<element_id>.typ`. Scopture's document compiler resolves those paths; see [Compose Documents from Other Documents](https://site.scopture.com/docs/concepts/canvas-and-artifacts#compose-documents-from-other-documents).
 * **Section Views via `viewerState` (Non-Destructive Clipping)**: Never perform boolean subtraction cuts on 3D CAD models (e.g. subtracting a cutting block in code) just to generate a section view or cutaway. Instead, configure the view state: set `viewer_state.clipping` (or `with_viewer_state(...)` with active X, Y, or Z clipping planes) on the Model Element. The 3D viewer renders the dynamic cross-section cut while keeping the underlying CAD model geometry complete, intact, and ready for fabrication or export. Refer to [Model Element](https://duc.ducflair.com/docs/concepts/elements/model-element).
