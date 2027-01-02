@@ -2,7 +2,7 @@
 name: duc
 description: "Use this skill only for drawings accessible through Scopture's hosted MCP server. Run Python only in its managed sandbox. Apply this guidance when a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.4.7"
+  version: "1.4.8"
 ---
 # DUC Core Canvas Library Skill
 
@@ -14,7 +14,7 @@ The `ducpy` Python library provides a fast, developer-friendly interface to read
 
 Agents must adhere strictly to this priority order:
 
-1. **Runtime introspection of the installed `ducpy` package**
+1. **Runtime introspection of `ducpy` in the target environment**
 2. [`ducpy` API reference](https://ducflair.github.io/duc/reference/python/llms.txt)
 3. [SQLite schema reference](https://ducflair.github.io/duc/reference/sql/)
 4. [DUC concept guides](./docs-index.md)
@@ -22,8 +22,8 @@ Agents must adhere strictly to this priority order:
 
 > [!IMPORTANT]
 > **Runtime Introspection & Verification Rule**
-> Runtime introspection remains #1 because the installed package version might differ.
-> **Rule**: *Never invent a `ducpy` method, parameter, return type, schema column, or builder stage. Verify details against the installed package or its version-matched reference before writing code.*
+> The runtime may use a different version of `ducpy` than the documentation describes.
+> **Rule**: *Never invent a `ducpy` method, parameter, return type, schema column, or builder stage. Verify details against the runtime package or its version-matched reference before writing code.*
 
 > [!TIP]
 > **Runtime Environment for Testing & Introspection**
@@ -37,7 +37,7 @@ Agents must adhere strictly to this priority order:
 * **Current File I/O Contract**: `parse_duc()` accepts a filesystem path and returns recursively wrapped `DucData` dictionaries with flattened snake_case fields. `serialize_duc()` writes a `.duc` file and returns its path; it does not return drawing bytes.
 * **In-Place Mutation**: Use `duc.mutate_element()` for builder-created `ElementWrapper` or dataclass objects. Parsed `DucData` elements are dictionaries and should be edited through their existing fields. Never destroy and recreate an element merely to update it, because doing so can lose IDs, memberships, bindings, and other relationships.
 * **Binding Preservation**: Preserve existing element IDs, `bound_elements`, group/region/block memberships, `frame_id`, `layer_id`, and instance relationships during edits.
-* **Strict Builder Methods**: Methods are stage-specific. Confirm the active builder class and installed-version signature before invocation.
+* **Strict Builder Methods**: Methods are stage-specific. Confirm the active builder class and method signature in the active runtime before invocation.
 * **Modular Model Elements (Components & Assemblies)**: When creating complex 3D models or assemblies, do not write a single monolithic script. Break the design into modular Model Elements:
   - **Parameters**: Elements defining dimensions, configuration values, or domain rules.
   - **Component Geometry**: Elements providing reusable geometric parts or helper functions without calling `emit_output(...)`.

@@ -2,7 +2,7 @@
 name: scopture
 description: "Use this skill whenever the user wants to inspect, search, create, edit, query, render, or update a live Scopture canvas or remote `.duc` drawing through the Scopture MCP server. This includes issue threads and attachments, organization discovery, 2D geometry, parametric 3D models, IFC/BIM, DXF/DWG, engineering studies, Typst documents, PDFs, whole-drawing Python runtime, SQLite operations, active-canvas context, screenshots, and visual QA. Trigger for Scopture, an active canvas, a remote drawing, or Scopture MCP drawing tools; do not trigger for an unrelated generic PDF, image, or database task."
 metadata:
-  version: "1.4.7"
+  version: "1.4.8"
 ---
 # Scopture Canvas Creation, Search, and Manipulation
 
@@ -70,7 +70,7 @@ Use the MCP `update_drawing` tool for complete JSON patch records. Use `run_pyth
 
 The sandbox mounts authorized inputs into a temporary workspace, captures standard output and model previews, and returns a job result. It does not infer a drawing mutation from variables or printed output. The script must explicitly submit a drawing update through the injected helper documented by `run_python_code`.
 
-`ducpy` is installed but **not** pre-imported. There is no `_existing_state` global and no mandatory `_elements` output list. Import the libraries the job needs and submit at most one intended mutation per job.
+The sandbox provides `ducpy`. Import it explicitly before use. There is no `_existing_state` global and no mandatory `_elements` output list. Import the libraries the job needs and submit at most one intended mutation per job.
 
 > [!IMPORTANT]
 > **Direct Patch Rule**
@@ -105,7 +105,7 @@ Preserve IDs, bindings, memberships, frame/layer relationships, and block-instan
 
 Use `list_issues` to look up relevant issues on the same drawing. Write a cross-reference as bare `#<localId>` in Markdown prose, for example `See #42 for the mounting dimensions.` Use this form in `send_message.content` and `create_issues.issues[].firstMessage` so Scopture renders a clickable link. Use the issue's internal `id` in the `issueId` tool argument.
 
-Use `list_messages` with that drawing and issue ID to read the thread. Open the temporary URLs in each message's `attachments` to inspect accessible images and download files. Request the thread again for fresh links.
+Use `list_messages` with that drawing and issue ID to read the thread. Use the temporary URLs in each message's `attachments` to inspect images and retrieve files the user can access. Request the thread again for fresh links.
 
 You cannot delete Issues or Charter requirements, constraints, or decisions through Scopture automation. If asked to delete them, tell the user they must do it manually in Scopture. Do not bypass this restriction by any means. Close or dismiss an Issue only when that is the requested action.
 
@@ -152,11 +152,11 @@ Use the hosted Scopture MCP server to obtain active drawing context, inspect com
 
 ## Common Failures & Self-Correction
 
-- **Parsing active drawing bytes fails**: Current `ducpy.parse_duc()` is path-based. Retrieve the installed-version parsing documentation and use a temporary path or a byte-oriented `DucSQL` workflow.
+- **Parsing active drawing bytes fails**: Current `ducpy.parse_duc()` is path-based. Check the parsing documentation for the runtime version of `ducpy` and use a temporary path or a byte-oriented `DucSQL` workflow.
 - **Submitting serialized builder output fails**: Current `serialize_duc()` returns an output path, not bytes. Prefer dictionary/object input through the sandbox's drawing-update helper.
 - **Canvas appears unchanged**: Confirm the script explicitly submitted a drawing update, then poll the original job with `check_python_run_job` until the update is finalized.
 - **Duplicate mutations**: Never rerun a pending non-idempotent Python or SQLite job. Poll its original `jobId`.
-- **Attribute errors or invalid schemas**: Inspect the installed builder stage and method signature to verify parameters and return types. See the [Scopture docs index](./docs-index.md) for technical reference.
+- **Attribute errors or invalid schemas**: Inspect the active builder stage and method signature to verify parameters and return types. See the [Scopture docs index](./docs-index.md) for technical reference.
 - **Screenshot pending**: Retry the identical screenshot arguments after `retryAfterMs`. Capture IDs are separate from Python jobs; `check_python_run_job` cannot poll them. A terminal error without a retry hint needs investigation, not a new crop or source edit.
 - **Element Overlaps & Clipping**: Execute the Visual QA verification loop (`get_drawing_screenshot`) and adjust bounding box offsets or coordinates accordingly.
 - **Invisible 2D CAD Elements**: Elements missing on the canvas might lack a default fill or stroke. Always assign explicit styles (backgrounds and strokes) when generating 2D CAD. See [Styling Elements](https://duc.ducflair.com/docs/guidelines/styling-elements).

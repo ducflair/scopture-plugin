@@ -25,7 +25,7 @@ The package connects to the Scopture Model Context Protocol endpoint:
 
 ## Authentication and data flow
 
-The MCP connection uses Scopture OAuth. Users sign in to Scopture and authorize access; the archive contains no API key, password, executable MCP server, or package installer. Claude sends each selected MCP tool request and the project data needed for that request to Scopture's hosted service. Depending on the requested tool, this can read or change drawings, run Python or SQL jobs, and manage issues or charters, subject to the signed-in user's Scopture permissions. See the [privacy policy](https://site.scopture.com/p/privacy) and [terms](https://site.scopture.com/p/terms).
+The MCP connection uses Scopture OAuth. Users sign in to Scopture and authorize access. Scopture hosts the MCP server and handles authentication. Claude sends each selected MCP tool request and the project data needed for that request to Scopture's hosted service. Depending on the requested tool, this can read or change drawings, run Python or SQL jobs, and manage issues or charters, subject to the signed-in user's Scopture permissions. See the [privacy policy](https://site.scopture.com/p/privacy) and [terms](https://site.scopture.com/p/terms).
 
 ## License
 
