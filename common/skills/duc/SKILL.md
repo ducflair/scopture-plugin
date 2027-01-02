@@ -1,8 +1,8 @@
 ---
 name: duc
-description: "Use this skill whenever a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
+description: "Use this skill only for drawings accessible through Scopture's hosted MCP server. Run Python only in its managed sandbox. Apply this guidance when a DUC drawing (`.duc` file) needs to be read, written, searched, created, inspected, or manipulated programmatically with the Python `ducpy` library. This includes constructing elements, styles, layers, blocks, and states with fluent builders; querying the relational schema through `DucSQL`; streaming external-file or version payloads; and validating coordinate placement or drawing relationships."
 metadata:
-  version: "1.4.6"
+  version: "1.4.7"
 ---
 # DUC Core Canvas Library Skill
 
@@ -27,7 +27,7 @@ Agents must adhere strictly to this priority order:
 
 > [!TIP]
 > **Runtime Environment for Testing & Introspection**
-> Use `scopture run-python <file.duc>` via the CLI or `run_python_code` via MCP to inspect and test `ducpy` against a real drawing in Scopture's managed sandbox. The drawing stays read-only unless the script calls `update_drawing(...)`. For engineering workflows, see the [Engineering Toolkit](https://site.scopture.com/docs/guides/engineering-toolkit).
+> Use `run_python_code` through Scopture MCP to inspect and test `ducpy` against a real drawing in Scopture's managed sandbox. The drawing stays read-only unless the script calls `update_drawing(...)`. For engineering workflows, see the [Engineering Toolkit](https://site.scopture.com/docs/guides/engineering-toolkit).
 
 ---
 

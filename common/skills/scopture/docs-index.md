@@ -24,6 +24,5 @@
 - ** Automation **
 - [AI Providers](https://site.scopture.com/docs/automation/ai-providers)
 - [MCP Tool](https://site.scopture.com/docs/automation/mcp-tool)
-- [Command-Line Interface](https://site.scopture.com/docs/automation/cli-tool)
 - [SQLite Runner](https://site.scopture.com/docs/automation/sqlite-runner)
 - [Python Sandbox](https://site.scopture.com/docs/automation/python-sandbox)
