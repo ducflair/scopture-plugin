@@ -433,6 +433,12 @@ def validate_claude_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
             if f in FORBIDDEN_FILES:
                 errors.append(f"Forbidden OS file found: {Path(root, f).relative_to(plugin_dir)}")
             file_path = Path(root, f)
+            # Directory review flagged even "installed" in sandbox documentation.
+            if file_path.suffix.lower() in {".md", ".json", ".txt"} or f == "LICENSE":
+                content = file_path.read_text(encoding="utf-8")
+                match = re.search(r"\b(?:install\w*|download\w*|npm|npx|pip|brew|curl|wget|sudo)\b", content, re.I)
+                if match:
+                    errors.append(f"Claude Directory command wording in {file_path.relative_to(plugin_dir)}: {match[0]!r}")
             try:
                 size = file_path.stat().st_size
                 if size > MAX_FILE_BYTES:
