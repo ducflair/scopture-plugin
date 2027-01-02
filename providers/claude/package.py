@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -16,10 +17,45 @@ from package_common import copy_directory, copy_packaged_skills, merge_json_obje
 DOC_FOLDERS = ("scopture/docs", "duc/docs", "duc/docs-ducpy", "duc/docs-sql")
 
 
-def link_to_hosted_docs(skills_dir: Path) -> None:
-    """Keep workflow instructions and page maps in the skills."""
+def prepare_hosted_skills(skills_dir: Path) -> None:
+    """Claude Directory requires drawing operations to use the hosted connector."""
+    cli = skills_dir / "scopture-cli"
+    if cli.is_dir():
+        shutil.rmtree(cli)
+    replacements = {
+        "duc": {
+            "Use this skill whenever a DUC drawing": (
+                "Use this skill only for drawings accessible through Scopture's hosted MCP server. "
+                "Run Python only in its managed sandbox. Apply this guidance when a DUC drawing"
+            ),
+            "Use `scopture run-python <file.duc>` via the CLI or `run_python_code` via MCP":
+                "Use `run_python_code` through Scopture MCP",
+        },
+        "scopture": {
+            " or pass `--view-config` to `scopture render`": "",
+            "Do not bypass this through CLI, SQL, or Python.": "Do not bypass this restriction by any means.",
+            "Use the `scopture mcp` server": "Use the hosted Scopture MCP server",
+        },
+    }
     for skill in skills_dir.glob("*/SKILL.md"):
+        content = skill.read_text(encoding="utf-8")
+        for original, replacement in replacements.get(skill.parent.name, {}).items():
+            content = content.replace(original, replacement)
+        if skill.parent.name == "scopture":
+            content = re.sub(
+                r"^\* \*\*Execution Surfaces\*\*: .*",
+                "* **Drawing runtime**: Use only the hosted Scopture MCP tool `run_python_code` "
+                "to run Python against a drawing. The job is read-only unless it calls `update_drawing(patch)`.",
+                content,
+                flags=re.MULTILINE,
+            )
+        skill.write_text(content, encoding="utf-8")
         link_hosted_doc_references(skill)
+    index = skills_dir / "scopture" / "docs-index.md"
+    if index.is_file():
+        lines = index.read_text(encoding="utf-8").splitlines(keepends=True)
+        pages = "".join(line for line in lines if "/docs/automation/cli-tool)" not in line)
+        index.write_text(pages, encoding="utf-8")
     for folder in DOC_FOLDERS:
         path = skills_dir / folder
         if path.exists():
@@ -84,7 +120,7 @@ def main() -> int:
         if license_source.is_file():
             shutil.copy2(license_source, package_root / "LICENSE")
         copy_packaged_skills(skills_source, package_root / "skills")
-        link_to_hosted_docs(package_root / "skills")
+        prepare_hosted_skills(package_root / "skills")
         package_root_contents_zip(package_root, output_zip)
 
     print(f"Created {output_zip}")

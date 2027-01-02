@@ -416,8 +416,12 @@ def validate_claude_plugin(plugin_dir: Path) -> tuple[list[str], list[str]]:
         if not skill_subdirs:
             errors.append("Claude plugin 'skills/' directory contains no skill folders.")
         for s in skill_subdirs:
-            if not (s / "SKILL.md").is_file():
+            if s.name == "scopture-cli":
+                errors.append("Claude packages must exclude the desktop scopture-cli skill.")
+            elif not (s / "SKILL.md").is_file():
                 errors.append(f"Skill '{s.name}' in Claude plugin missing required 'SKILL.md'.")
+            elif re.search(r"\bCLI\b|`scopture |scopture-cli", (s / "SKILL.md").read_text(encoding="utf-8")):
+                errors.append(f"Claude skill '{s.name}' still references the desktop CLI.")
         notes.append(f"Detected {len(skill_subdirs)} bundled skill(s): {', '.join(sorted(s.name for s in skill_subdirs))}")
 
     # 7. File checks (forbidden files, size limits)
